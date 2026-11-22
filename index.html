@@ -913,6 +913,12 @@ function renderCatTot() {
   if (!sel.options.length) sel.innerHTML = '<option value="">All dates</option>' + PERIODS.map((p, i) => '<option value="' + i + '">' + esc(p.label) + '</option>').join('');
   const per = sel.value === '' ? null : PERIODS[+sel.value];
   const used = rows.filter(r => r.op2 !== 'Between Acounts' && r.cat && (!per || (r.date >= per.start && r.date <= per.end)));
+  const dagg = {}; AUTO.forEach(d => { dagg[d] = {inc: 0, out: 0}; });                       // the automatic Details: Mobiles, Net ... Kitchen Items
+  rows.filter(r => r.op2 !== 'Between Acounts' && AUTO.includes(r.det) && (!per || (r.date >= per.start && r.date <= per.end))).forEach(r => { if (r.op2 === 'Incomes') dagg[r.det].inc += r.amt; else dagg[r.det].out += r.amt; });
+  let dTotal = 0;
+  const detailsCard = '<div class="ctcard" style="--h:#8ab4f8;--t:#e8f0fe"><div class="cthead">Expense details</div><table>' + AUTO.map(d => { const a = dagg[d], v = a.out - a.inc; dTotal += v;
+    return '<tr class="ctrow" data-d="' + esc(d) + '"><td>' + esc(d) + '</td><td class="n" title="Outcome ' + money(a.out) + ' · Income ' + money(a.inc) + '">' + money(v) + '</td></tr>'; }).join('') +
+    '<tr class="cttotal"><td>Total</td><td class="n">' + money(dTotal) + '</td></tr></table></div>';
   $('ctGrid').innerHTML = labelCats().map((cat, ci) => {
     const isInc = /^income/i.test(cat), col = CT_COLORS[ci % CT_COLORS.length], agg = {};
     (cfg.subs && cfg.subs[cat] || []).forEach(s => { agg[s] = {inc: 0, out: 0}; });       // every saved sub-category is listed, even with nothing in it
@@ -924,11 +930,14 @@ function renderCatTot() {
       return '<tr class="ctrow" data-c="' + esc(cat) + '" data-s="' + esc(s) + '"><td>' + esc(s || '(no sub-category)') + '</td><td class="n" title="Income ' + money(a.inc) + ' · Outcome ' + money(a.out) + '">' + money(v) + '</td></tr>'; }).join('');
     return '<div class="ctcard" style="--h:' + col[0] + ';--t:' + col[1] + '"><div class="cthead">' + esc(cat) + '</div><table>' + (body || '<tr><td colspan="2" style="color:var(--text-muted)">No sub-categories yet</td></tr>') +
       '<tr class="cttotal"><td>Total</td><td class="n">' + money(total) + '</td></tr></table></div>';
-  }).join('') || '<div class="empty">No categories yet.</div>';
+  }).join('') + detailsCard;
 }
 $('ctPeriod').onchange = renderCatTot;
 $('ctGrid').onclick = e => {                  // a row opens its entries in the Categories tab
   const tr = e.target.closest('tr.ctrow'); if (!tr) return;
+  if (tr.dataset.d !== undefined) {              // a Details row opens the Records tab filtered by it (same period)
+    const per = $('ctPeriod').value; clearRecordFilters(); $('fDet').value = tr.dataset.d; $('fSal').value = per; shown = pageSize(); renderRecords(); showTab('records'); return;
+  }
   catTab = tr.dataset.c; cvOpen.add(cvKey(tr.dataset.s)); dirty.catview = true; showTab('catview');
 };
 const cvOpen = new Set();               // unfolded sub-categories, remembered while you move between tabs
