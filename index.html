@@ -224,6 +224,12 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
 .bklogo.bare{height:26px}
 .bkcard{width:86px;height:auto;border-radius:6px;display:block;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .acard.bk:not(.ac2) .bkcard{width:70px}
+.shopt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;margin-top:8px;background:#fff}
+.shopt small{display:block;color:var(--text-muted);font-size:12px;margin-top:2px}
+.shopt input{margin-top:3px;accent-color:var(--primary)}
+.shopt.on{border-color:var(--primary);background:var(--primary-soft)}
+#modeBadge{padding:6px 12px;border-radius:9999px;font-weight:600;font-size:12px;border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary-text);cursor:pointer}
+#modeBadge.bad{background:var(--warn-soft);border-color:var(--warn-border);color:#92400e}
 </style>
 </head>
 <body>
@@ -256,6 +262,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
   <div class="header-actions">
     <span id="sync" style="color:var(--text-muted);font-size:12px"></span>
     <button class="btn alt" id="reload" type="button" title="Reload data"><span class="material-symbols-outlined" style="font-size:16px">sync</span><span class="lbl">Reload</span></button>
+    <div id="modeBadge" hidden></div>
     <div id="creditStatus" title="Account credit vs the operations" hidden></div>
     <div id="status" title="Rows waiting to be categorized: open the Categorize tab"><span class="status-indicator-dot"></span><span>Loading…</span></div>
     <div class="usermenu">
@@ -334,7 +341,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
     </details>
     <details class="panel" id="setBox">
       <summary class="fsum"><b>Settings</b></summary>
-      <nav id="setTabs"><button type="button" data-t="filter" class="on">Credit details</button><button type="button" data-t="accts">Accounts #</button><button type="button" data-t="cards">Cards</button></nav>
+      <nav id="setTabs"><button type="button" data-t="filter" class="on">Credit details</button><button type="button" data-t="accts">Accounts #</button><button type="button" data-t="cards">Cards</button><button type="button" data-t="sheets">Sheets</button></nav>
       <div id="setFilter">
       <div class="group-title" style="margin-top:18px">Columns <button class="link" id="accColsAll" type="button">show all</button><button class="link" id="accColsNone" type="button">hide all</button></div>
       <div class="chips" id="accCols"></div>
@@ -377,6 +384,17 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
         <p style="color:var(--text-muted);font-size:12.5px;margin:10px 0 0">Only the first row can be copied.</p>
       </div>
     </div>
+      <div id="setSheets" class="hide">
+        <div class="group-title" style="margin-top:14px">Work on</div>
+        <div id="sheetOpts">
+          <label class="shopt" data-m="entries"><input type="radio" name="sheetMode" value="entries"><span><b>Entries only</b><small>The present sheet. Opening credits come from Accounts R2:S13.</small></span></label>
+          <label class="shopt" data-m="old"><input type="radio" name="sheetMode" value="old"><span><b>OldEntries only</b><small>Previous years. Every account starts from zero.</small></span></label>
+          <label class="shopt" data-m="both"><input type="radio" name="sheetMode" value="both"><span><b>Both combined</b><small>OldEntries then Entries as one ledger, every account starting from zero.</small></span></label>
+        </div>
+        <p style="color:var(--text-muted);font-size:12.5px;margin:10px 0 0">New entries are always saved to Entries. Rows of both sheets can be edited and categorized; OldEntries rows are numbered O1, O2 …</p>
+        <div class="group-title" style="margin-top:18px">Carry-over check</div>
+        <div id="carryOut"></div>
+      </div>
     </details>
   </section>
 
@@ -534,6 +552,11 @@ let dataReady = false;                    // true once the ledger (saved copy or
 let localAdds = [];                       // entries saved while the ledger is still loading
 let rows = [], cfg = {opening: {}, subs: {}, accounts: []}, pend = {}, chipP = new Set(), chipD = new Set(), chipC = new Set(), chipS = new Set(), shown = 10, catTab = '';
 
+const rlId = id => id < 0 ? 'O' + (-id) : String(id);   // OldEntries rows carry a negative id; they show as O12
+const rl = r => rlId(r.r);
+const SHEET_MODES = ['entries', 'old', 'both'];
+let sheetMode = 'entries', presentOpen = {};
+try { const m = localStorage.getItem('mb_sheetmode'); if (SHEET_MODES.includes(m)) sheetMode = m; } catch (e) { /* ignore */ }
 function normOp(r) {
   const o = (r.op || '').toLowerCase();
   if (o.includes('between')) return 'Between Acounts';
@@ -561,17 +584,17 @@ function accountNames() {
 }
 
 /* ---------- load ---------- */
-const CACHE_KEY = 'mb_data_v1';
-function loadCached() { try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); return c && Array.isArray(c.rows) ? c : null; } catch (e) { return null; } }
-function saveCached(d) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) { try { localStorage.removeItem(CACHE_KEY); } catch (_) {} } }
+const cacheKey = () => 'mb_data_v1_' + sheetMode;      // one saved copy per mode
+function loadCached() { try { const c = JSON.parse(localStorage.getItem(cacheKey())); return c && Array.isArray(c.rows) ? c : null; } catch (e) { return null; } }
+function saveCached(d) { try { localStorage.setItem(cacheKey(), JSON.stringify(d)); } catch (e) { try { localStorage.removeItem(cacheKey()); } catch (_) {} } }
 function sessionAlive() {               // reads the expiry inside the sign-in token (no network needed)
   const t = localStorage.getItem('mb_session'); if (!t) return false;
   try { return +atob(t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/')).split('|')[1] > Date.now(); } catch (e) { return false; }
 }
-const CREDIT_KEY = 'mb_credit_v1';        // Account Credit table only (no transactions); removed when you sign out
-function saveCredit(s) { try { localStorage.setItem(CREDIT_KEY, JSON.stringify(s)); } catch (e) { /* storage full: skip */ } }
+const creditKey = () => 'mb_credit_v1_' + sheetMode;        // Account Credit table only (no transactions); removed when you sign out
+function saveCredit(s) { try { localStorage.setItem(creditKey(), JSON.stringify(s)); } catch (e) { /* storage full: skip */ } }
 function renderCreditSnapshot() {         // shows the last known balances at once, before any data has arrived
-  let s; try { s = JSON.parse(localStorage.getItem(CREDIT_KEY)); } catch (e) { s = null; }
+  let s; try { s = JSON.parse(localStorage.getItem(creditKey())); } catch (e) { s = null; }
   if (!s || s.v !== 3 || !Array.isArray(s.rows) || !s.rows.length) { $('acc').innerHTML = '<tr><td class="empty">Loading account credit…</td></tr>'; $('accCards').innerHTML = '<div class="acard"><div class="aclab">Loading account credit…</div></div>'; return; }
   const td = v => '<td class="n">' + money(v) + '</td>';
   $('acc').innerHTML = '<tr>' + s.head.map((c, i) => '<th' + (i ? ' class="n"' : '') + '>' + esc(c) + '</th>').join('') + '</tr>' +
@@ -582,7 +605,7 @@ function renderCreditSnapshot() {         // shows the last known balances at on
   $('accStale').textContent = 'Saved balances from ' + new Date(s.t).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + ' · updating…';
   $('accStale').classList.remove('hide');
 }
-function wipeSaved() { ['mb_data_v1', 'mb_share_accts_v1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }   // saved ledger copies go when the sign-in ends
+function wipeSaved() { ['mb_data_v1', 'mb_data_v1_entries', 'mb_data_v1_old', 'mb_data_v1_both', 'mb_share_accts_v1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }   // saved ledger copies go when the sign-in ends
 const setSync = t => { $('sync').textContent = t || ''; };
 let firstLoad = true;
 function load(force) {
@@ -598,13 +621,14 @@ function load(force) {
   }).withFailureHandler(e => {
     if (have) { setSync(''); $('err').style.display = 'block'; $('err').textContent = 'Could not refresh: ' + (e && e.message || e) + ' Showing saved data.'; }
     else showErr(e);
-  }).dashGetData(!!force);
+  }).dashGetData(!!force, sheetMode);
 }
 function showErr(e) { $('loading').hidden = true; $('accStale').textContent = $('accStale').textContent.replace('· updating…', '· could not update'); $('err').style.display = 'block'; $('err').textContent = 'Could not read the sheet: ' + (e && e.message || e); }
 function init(d) {
   if (!d || !Array.isArray(d.rows)) { showErr(new Error('The backend sent an empty reply. Press Reload.')); return; }
   cbInfo = d.cbCol || null;
-  cfg = d.cfg || {}; cfg.opening = d.openings || cfg.opening || {};   // opening credit: sheet Accounts, R2:S13 cfg.subs = cfg.subs || {}; cfg.accounts = cfg.accounts || [];
+  cfg = d.cfg || {}; presentOpen = d.presentOpenings || {};
+  cfg.opening = d.openings || cfg.opening || {};   // opening credit: sheet Accounts, R2:S13 cfg.subs = cfg.subs || {}; cfg.accounts = cfg.accounts || [];
   rows = d.rows.map(r => Object.assign(r, {op2: normOp(r)}));
   localAdds = localAdds.filter(a => Date.now() - a.addedAt < 900000 && !rows.some(x => x.r === a.r && x.ts === a.ts));
   localAdds.forEach(a => rows.push(a));       // a read that started before the save does not make the new entry disappear
@@ -624,7 +648,44 @@ function init(d) {
 }
 let dirty = {};
 function renderLazy(t) { if (!dirty[t]) return; dirty[t] = false; if (t === 'cats') renderCats(); else if (t === 'catview') renderCatView(); else if (t === 'cattot') renderCatTot(); }
+function carryCheck() {                         // OldEntries closing credit (from zero) of every account vs the opening credit of Entries
+  if (sheetMode === 'entries') return null;
+  const bal = {}, g = n => bal[n] || 0, r2 = v => Math.round(v * 100) / 100;
+  rows.forEach(r => {
+    if (r.sh !== 'O') return;
+    if (r.dep) bal[r.dep] = g(r.dep) + r.amt;
+    if (r.wd) bal[r.wd] = g(r.wd) - r.amt - r.fee;
+    const c = cbp(r); if (c) bal[CB_P_ACCOUNT] = g(CB_P_ACCOUNT) + c;
+  });
+  const ord = n => { const i = CARD_ORDER.indexOf(n); return i < 0 ? CARD_ORDER.length : i; };
+  const list = [...new Set([...Object.keys(bal), ...Object.keys(presentOpen)])].map(n => { const o = r2(g(n)), p = r2(+presentOpen[n] || 0); return {n: n, old: o, present: p, diff: r2(o - p)}; })
+    .sort((a, b) => ord(a.n) - ord(b.n) || a.n.localeCompare(b.n));
+  return {list: list, ok: list.every(x => x.diff === 0), bad: list.filter(x => x.diff !== 0).length};
+}
+function renderSheets() {
+  document.querySelectorAll('#sheetOpts .shopt').forEach(l => { const on = l.dataset.m === sheetMode; l.classList.toggle('on', on); l.querySelector('input').checked = on; });
+  const c = carryCheck(), out = $('carryOut'), badge = $('modeBadge');
+  badge.hidden = sheetMode === 'entries';
+  badge.textContent = (sheetMode === 'old' ? 'OldEntries' : 'Both sheets') + (c && !c.ok ? ' ⚠' : '');
+  badge.className = c && !c.ok ? 'bad' : ''; badge.title = 'Sheets in use. Press to open the settings.';
+  if (!c) { out.innerHTML = '<span style="color:var(--text-muted)">Choose OldEntries only or Both combined to run the check: per account, the credit OldEntries ends with should equal the opening credit of Entries.</span>'; return; }
+  const col = v => 'color:' + (v < 0 ? 'var(--neg)' : 'var(--text-main)');
+  out.innerHTML = '<div style="margin-bottom:8px;font-weight:600;color:' + (c.ok ? 'var(--pos)' : 'var(--warn)') + '">' + (c.ok ? 'OldEntries ends exactly where Entries starts, for every account.' : c.bad + ' account(s) do not carry over: check the OldEntries rows of those accounts.') + '</div>' +
+    '<div class="tablewrap"><table><tr><th>Account</th><th class="n">OldEntries closing</th><th class="n">Entries opening</th><th class="n">Difference</th><th></th></tr>' +
+    c.list.map(x => '<tr><td>' + esc(x.n) + '</td><td class="n" style="' + col(x.old) + '">' + money(x.old) + '</td><td class="n" style="' + col(x.present) + '">' + money(x.present) + '</td><td class="n" style="color:' + (x.diff === 0 ? 'var(--text-muted)' : 'var(--neg)') + '">' + (x.diff > 0 ? '+' : '') + money(x.diff) + '</td><td>' + (x.diff === 0 ? '<span style="color:var(--pos)">✓</span>' : '<span style="color:var(--warn)">⚠</span>') + '</td></tr>').join('') +
+    '<tr class="cvtotal"><td>All accounts</td><td class="n">' + money(c.list.reduce((s, x) => s + x.old, 0)) + '</td><td class="n">' + money(c.list.reduce((s, x) => s + x.present, 0)) + '</td><td class="n">' + money(c.list.reduce((s, x) => s + x.diff, 0)) + '</td><td></td></tr></table></div>';
+}
+function setSheetMode(m) {
+  if (m === sheetMode || !SHEET_MODES.includes(m)) return;
+  sheetMode = m; try { localStorage.setItem('mb_sheetmode', m); } catch (e) { /* ignore */ }
+  if (aeEdit) aeReset();
+  pend = {}; rows = []; firstLoad = true;       // the other mode has its own saved copy
+  renderSheets(); renderAll(); load(false);
+}
+$('sheetOpts').onchange = e => { if (e.target.name === 'sheetMode') setSheetMode(e.target.value); };
+$('modeBadge').onclick = () => { showTab('accounts'); $('setBox').open = true; showSetTab('sheets'); };
 function renderAll() {
+  renderSheets();
   refreshLabelChips();                           // Records and the status pill now; the two category tabs when opened
   renderRecords(); renderAccounts(); dirty = {cats: true, catview: true, cattot: true};
   const cur = document.querySelector('#tabs .on'); if (cur) renderLazy(cur.dataset.t);
@@ -661,7 +722,7 @@ function filtered() {
     if (det !== 'All' && r.det !== det) return false;
     if (cat !== 'All' && catOf(r) !== cat) return false;
     if (p && !(r.date >= p.start && r.date <= p.end)) return false;
-    if (q.length) { const s = [r.r, r.date, r.op2, r.wd, r.dep, r.amt, r.fee, r.cbx, r.det, r.cat, r.sub, r.ex, r.sms].join(' ').toLowerCase(); if (!q.every(w => s.includes(w))) return false; }
+    if (q.length) { const s = [rl(r), r.date, r.op2, r.wd, r.dep, r.amt, r.fee, r.cbx, r.det, r.cat, r.sub, r.ex, r.sms].join(' ').toLowerCase(); if (!q.every(w => s.includes(w))) return false; }
     if (chipP.size || chipD.size || chipC.size || chipS.size) {
       const hit = [...chipP].map(n => personHit(r, n)).concat([...chipD].map(x => r.det === x), [...chipC].map(x => catOf(r) === x), [...chipS].map(x => r.sub === x));
       if (chipMode === 'all') { if (!hit.every(Boolean)) return false; }          // every selected chip must match
@@ -728,7 +789,7 @@ function renderRecords() {
     const sign = r.op2 === 'Incomes' ? '+' : (r.op2 === 'Expenses' ? '-' : '');
     const ed = ks => !!r.ed && ks.some(k => r.ed.includes(k));
     const td = (ks, cl, style, inner, attrs) => { const e = ed(ks); return '<td' + ((cl || e) ? ' class="' + [cl, e ? 'edited' : ''].filter(Boolean).join(' ') + '"' : '') + (e ? ' title="Cell Edited"' : '') + (style ? ' style="' + style + '"' : '') + (attrs || '') + '>' + inner + '</td>'; };
-    return '<tr class="' + cls + (needsCat(r) ? ' todo' : '') + '"><td class="act"><button class="rowbtn" data-edit="' + r.r + '" type="button">Edit</button><button class="rowbtn del" data-del="' + r.r + '" type="button">Delete</button></td><td>' + r.r + '</td>' +
+    return '<tr class="' + cls + (needsCat(r) ? ' todo' : '') + '"><td class="act"><button class="rowbtn" data-edit="' + r.r + '" type="button">Edit</button><button class="rowbtn del" data-del="' + r.r + '" type="button">Delete</button></td><td>' + rl(r) + '</td>' +
       td(['date'], '', "font-family:'JetBrains Mono',monospace;font-size:12px", esc(r.date)) +
       td(['h', 'm'], '', 'color:var(--text-subtle);font-size:12px', (r.h || r.m ? r.h + ':' + ('0' + r.m).slice(-2) : '')) +
       td(['op'], '', '', '<span class="tag">' + esc(r.op2) + '</span>') +
@@ -890,7 +951,7 @@ function renderAccounts() {
   const todo = rows.filter(needsCat);
   const oldBackend = rows.length > 0 && rows.every(r => r.cbp === undefined);
   const checks = [
-    {ok: bad.length === 0, t: 'Every row has the accounts and date its operation needs', s: bad.length ? bad.length + ' row(s) to fix in Responses: ' + bad.slice(0, 12).map(r => r.r).join(', ') + (bad.length > 12 ? '…' : '') : rows.length + ' rows checked'},
+    {ok: bad.length === 0, t: 'Every row has the accounts and date its operation needs', s: bad.length ? bad.length + ' row(s) to fix in Responses: ' + bad.slice(0, 12).map(rl).join(', ') + (bad.length > 12 ? '…' : '') : rows.length + ' rows checked'},
     {ok: !oldBackend, t: 'Cash back total ' + money(t.cb), s: oldBackend ? 'The backend is still the old version (column P is not being read). Paste the new Code.gs and deploy a new version.' : 'Separate Cash Back entries ' + money(t.cbE) + ' + column ' + (cbInfo ? cbInfo.letter + (cbInfo.header ? ' ("' + esc(cbInfo.header) + '")' : '') : 'P') + ' = SUM(' + (cbInfo ? cbInfo.letter : 'P') + '2:' + (cbInfo ? cbInfo.letter : 'P') + ') ' + money(t.cbX)}
   ];
   $('checks').innerHTML = checks.map(c => '<div class="check"><span class="dot ' + (c.ok ? 'ok' : 'bad') + '"></span><div>' + esc(c.t) + '<small>' + esc(c.s) + '</small></div></div>').join('');
@@ -996,7 +1057,7 @@ function renderCatView() {
   if (!names.includes(catTab)) catTab = names[0];
   $('catTabs').innerHTML = names.map(c => '<button data-c="' + esc(c) + '"' + (c === catTab ? ' class="on"' : '') + '>' + esc(c) + ' (' + groups[c].length + ')</button>').join('');
   const cq = $('cvQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const list = groups[catTab].filter(r => { if (!cq.length) return true; const s = [r.r, r.date, r.op2, r.wd, r.dep, r.amt, r.det, r.cat, r.sub, r.ex].join(' ').toLowerCase(); return cq.every(w => s.includes(w)); });
+  const list = groups[catTab].filter(r => { if (!cq.length) return true; const s = [rl(r), r.date, r.op2, r.wd, r.dep, r.amt, r.det, r.cat, r.sub, r.ex].join(' ').toLowerCase(); return cq.every(w => s.includes(w)); });
   const subMap = {};
   list.forEach(r => (subMap[r.sub || ''] = subMap[r.sub || ''] || []).push(r));
   const subNames = Object.keys(subMap).sort((a, b) => (a === '') - (b === '') || a.localeCompare(b));
@@ -1010,7 +1071,7 @@ function renderCatView() {
   const detail = rs => {                 // the same table as before, newest first
     const sel = rs.slice().reverse();
     return '<div class="nested"><table><tr><th>Row</th><th>Date</th><th>Operation</th><th>Account</th><th class="n">Amount</th><th>Details</th><th>Sub-category</th><th>Extras</th></tr>' +
-      sel.slice(0, 300).map(r => '<tr class="' + (r.op2 === 'Incomes' ? 'inc' : 'exp') + '"><td>' + r.r + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.op2) + '</td><td>' + esc(r.wd || r.dep) + '</td><td class="n amt">' + money(r.amt) + '</td><td>' + esc(r.det) + '</td><td>' + esc(r.sub) + '</td><td>' + esc(r.ex) + '</td></tr>').join('') +
+      sel.slice(0, 300).map(r => '<tr class="' + (r.op2 === 'Incomes' ? 'inc' : 'exp') + '"><td>' + rl(r) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.op2) + '</td><td>' + esc(r.wd || r.dep) + '</td><td class="n amt">' + money(r.amt) + '</td><td>' + esc(r.det) + '</td><td>' + esc(r.sub) + '</td><td>' + esc(r.ex) + '</td></tr>').join('') +
       (sel.length > 300 ? '<tr><td colspan="8" class="empty">Showing the latest 300 of ' + sel.length + ' rows.</td></tr>' : '') + '</table></div>';
   };
   $('cvTbl').innerHTML = '<tr><th>Sub-category</th><th class="n">Income</th><th class="n">Outcome</th><th class="n">Balance</th></tr>' +
@@ -1052,7 +1113,7 @@ function renderCats() {
   if (!list.length) { $('ctbl').innerHTML = '<tr><td class="empty">Nothing to categorize. Manual rows (My Relatives, Travels, Sakani, …) will appear here.</td></tr>'; return; }
   $('ctbl').innerHTML = '<tr><th></th><th>Row</th><th>Date</th><th>Details</th><th class="n">Amount</th><th>Category</th><th>Sub-category</th><th>Extras</th></tr>' + list.slice(0, 300).map(r => {
     const p = pend[r.r] || {cat: r.cat, sub: r.sub};
-    return '<tr><td><input type="checkbox" class="ck" data-r="' + r.r + '"></td><td>' + r.r + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.det) + '</td><td class="n">' + money(r.amt) + '</td><td><select data-r="' + r.r + '" data-k="cat"><option value="">—</option>' + opt(cats(), p.cat) + '</select></td><td class="subcell">' + subCell(r.r, p.cat, p.sub) + '</td><td><div class="xcell" title="' + esc(r.ex) + '">' + esc(r.ex) + '</div></td></tr>';
+    return '<tr><td><input type="checkbox" class="ck" data-r="' + r.r + '"></td><td>' + rl(r) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.det) + '</td><td class="n">' + money(r.amt) + '</td><td><select data-r="' + r.r + '" data-k="cat"><option value="">—</option>' + opt(cats(), p.cat) + '</select></td><td class="subcell">' + subCell(r.r, p.cat, p.sub) + '</td><td><div class="xcell" title="' + esc(r.ex) + '">' + esc(r.ex) + '</div></td></tr>';
   }).join('');
   $('saveCats').disabled = !Object.keys(pend).length;
 }
@@ -1153,13 +1214,13 @@ $('addCat').onclick = () => {
   $('newCat').value = ''; google.script.run.dashSaveCfg(JSON.stringify(cfg)); buildFilters(); chipClick(chipP, 'chipsP'); chipClick(chipD, 'chipsD'); renderCats();
 };
 $('saveCats').onclick = () => {
-  const items = Object.keys(pend).map(k => ({row: +k, cat: pend[k].cat || '', sub: (pend[k].sub || '').trim()}));
+  const items = Object.keys(pend).map(k => ({row: Math.abs(+k), id: +k, sh: +k < 0 ? 'O' : 'E', cat: pend[k].cat || '', sub: (pend[k].sub || '').trim()}));
   items.forEach(it => { if (it.cat && it.sub) { cfg.subs[it.cat] = cfg.subs[it.cat] || []; if (!cfg.subs[it.cat].includes(it.sub)) cfg.subs[it.cat].push(it.sub); } });
   $('saveCats').disabled = true; $('saveMsg').textContent = 'Saving…';
   google.script.run.withSuccessHandler(() => {
-    items.forEach(it => { const r = rows.find(x => x.r === it.row); r.cat = it.cat; r.sub = it.sub; });
+    items.forEach(it => { const r = rows.find(x => x.r === it.id); if (r) { r.cat = it.cat; r.sub = it.sub; } });
     pend = {}; google.script.run.dashSaveCfg(JSON.stringify(cfg));
-    $('saveMsg').textContent = 'Saved ' + items.length + ' row(s) to Responses.';
+    $('saveMsg').textContent = 'Saved ' + items.length + ' row(s) to the sheet.';
     renderAll();
   }).withFailureHandler(e => { $('saveCats').disabled = false; $('saveMsg').textContent = 'Save failed: ' + (e.message || e); }).dashSaveCats(items);
 };
@@ -1472,7 +1533,7 @@ $('aeSave').onclick = () => {
   };
   $('aeSave').disabled = true; $('aeMsg').style.color = 'var(--mute)'; $('aeMsg').textContent = 'Saving…';
   if (aeEdit) {
-    const target = rows.find(x => x.r === aeEdit.row), n = aeEdit.row;
+    const target = rows.find(x => x.r === aeEdit.row), n = rlId(aeEdit.row);
     google.script.run.withSuccessHandler(res => {
       if (res && res.unchanged) { aeReset(); $('aeMsg').textContent = ''; showTab('records'); setSync('Row ' + n + ': nothing changed, so nothing was saved.'); $('aeSave').disabled = false; return; }
       if (target) {
@@ -1487,10 +1548,14 @@ $('aeSave').onclick = () => {
     }).withFailureHandler(e => {
       $('aeSave').disabled = false;
       $('aeMsg').style.color = 'var(--neg)'; $('aeMsg').textContent = 'Save failed: ' + (e && e.message || e);
-    }).dashUpdateEntry(aeEdit.row, aeEdit.ts, d);
+    }).dashUpdateEntry(Math.abs(aeEdit.row), aeEdit.ts, d, aeEdit.row < 0 ? 'O' : 'E');
     return;
   }
   google.script.run.withSuccessHandler(res => {
+    if (sheetMode === 'old') {                  // new entries always go to Entries, which this view does not load
+      aeReset(); $('aeSave').disabled = false; $('aeMsg').style.color = 'var(--pos)';
+      $('aeMsg').textContent = 'Saved to Entries as row ' + res.row + '. This view shows OldEntries only; switch to Entries or Both combined to see it.'; return;
+    }
     const r = {r: res.row, ts: res.ts, wd: d.withdrawn, dep: d.deposited, op: res.op, amt: +d.amount,
       date: d.date, h: +d.h, m: +d.m, ex: d.extras, det: d.details, fee: +d.fees || 0,
       amt2: +d.cbAmount || 0, cbp: +d.cbAmount || 0, sms: d.sms, url: '', cat: '', sub: ''};
@@ -1509,7 +1574,7 @@ $('aeSave').onclick = () => {
 /* ---------- Edit / delete an entry from the Records table ---------- */
 function aeEditUi() {
   $('aeEditBar').classList.toggle('hide', !aeEdit);
-  if (aeEdit) $('aeEditText').textContent = 'Editing row ' + aeEdit.row + '. Change what you need, then press Save changes.';
+  if (aeEdit) $('aeEditText').textContent = 'Editing row ' + rlId(aeEdit.row) + '. Change what you need, then press Save changes.';
   $('aeSave').textContent = aeEdit ? 'Save changes' : 'Submit entry';
 }
 function editEntry(r) {
@@ -1542,15 +1607,15 @@ function editEntry(r) {
 $('aeEditCancel').onclick = () => { aeReset(); $('aeMsg').textContent = ''; };
 
 function deleteEntry(r) {
-  const what = 'Row ' + r.r + ' · ' + (r.date || '') + ' · ' + (r.wd || r.dep || '') + ' · ' + money(r.amt) + ' SAR' + (r.det ? ' · ' + r.det : '');
-  if (!confirm('Delete this entry from the "Entries" sheet?\n\n' + what + '\n\nThis cannot be undone here. The sheet\'s version history can restore it.')) return;
+  const what = 'Row ' + rl(r) + ' · ' + (r.date || '') + ' · ' + (r.wd || r.dep || '') + ' · ' + money(r.amt) + ' SAR' + (r.det ? ' · ' + r.det : '');
+  if (!confirm('Delete this entry from the "' + (r.r < 0 ? 'OldEntries' : 'Entries') + '" sheet?\n\n' + what + '\n\nThis cannot be undone here. The sheet\'s version history can restore it.')) return;
   setSync('Deleting…');
   google.script.run.withSuccessHandler(() => {
     if (aeEdit) aeReset();                       // rows below move up, so an open edit would point at the wrong row
-    setSync('Deleted row ' + r.r + '. Reloading…'); load(true);
+    setSync('Deleted row ' + rl(r) + '. Reloading…'); load(true);
   }).withFailureHandler(e => {
     setSync(''); $('err').style.display = 'block'; $('err').textContent = 'Delete failed: ' + (e && e.message || e);
-  }).dashDeleteEntry(r.r, r.ts);
+  }).dashDeleteEntry(Math.abs(r.r), r.ts, r.r < 0 ? 'O' : 'E');
 }
 
 aeDefaults(); aeRefresh();
@@ -1586,7 +1651,7 @@ $('loginForm').onsubmit = async ev => {
   } catch (e) { $('loginMsg').textContent = e.message; }
   btn.disabled = false;
 };
-$('logoutBtn').onclick = () => { ['mb_session', 'mb_user', 'mb_pw_left', 'mb_pw_dismiss'].forEach(k => localStorage.removeItem(k)); wipeSaved(); try { localStorage.removeItem('mb_credit_v1'); } catch (e) { /* ignore */ } location.reload(); };
+$('logoutBtn').onclick = () => { ['mb_session', 'mb_user', 'mb_pw_left', 'mb_pw_dismiss'].forEach(k => localStorage.removeItem(k)); wipeSaved(); try { SHEET_MODES.forEach(m => localStorage.removeItem('mb_credit_v1_' + m)); } catch (e) { /* ignore */ } location.reload(); };
 showWho();
 
 /* ---------- Password: 90-day expiry, daily reminders in the last 7 days, change dialog ---------- */
@@ -1748,9 +1813,10 @@ $('secHide').onclick = () => secHide('');
 let setTab = 'filter';
 function showSetTab(t) {
   setTab = t;
-  [['filter', 'setFilter'], ['accts', 'setAccts'], ['cards', 'setCards']].forEach(([k, id]) => $(id).classList.toggle('hide', k !== t));
+  [['filter', 'setFilter'], ['accts', 'setAccts'], ['cards', 'setCards'], ['sheets', 'setSheets']].forEach(([k, id]) => $(id).classList.toggle('hide', k !== t));
   document.querySelectorAll('#setTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'cards') secHide('');                    // the private data never stays on screen when you leave its tab
+  if (t === 'sheets') renderSheets();
   if (t === 'accts') shLoad(); else if (t === 'cards') setTimeout(() => $('secPin').focus(), 50);
 }
 $('setTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) showSetTab(b.dataset.t); };
