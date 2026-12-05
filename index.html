@@ -23,7 +23,7 @@
 --shadow-xs:0 1px 2px 0 rgb(15 23 42/.04);--shadow-sm:0 1px 3px 0 rgb(15 23 42/.06),0 1px 2px -1px rgb(15 23 42/.04);
 --radius-sm:8px;--radius-md:12px;
 /* names used by the script's inline styles */
---paper:var(--bg-page);--ink:var(--text-main);--mute:var(--text-muted);--rule:var(--border);--accent:var(--primary);--accent-soft:var(--primary-soft)}
+--paper:var(--bg-page);--ink:var(--text-main);--mute:var(--text-muted);--rule:var(--border);--accent:var(--primary);--accent-soft:var(--primary-soft);--cb:#0284c7}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg-page);color:var(--text-main);font:13.5px/1.5 'Plus Jakarta Sans','IBM Plex Sans Arabic',-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -186,7 +186,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
 .acsub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--border);font-size:11.5px}
 .acsub b{font-size:13px;color:var(--primary-text)}
 .acwrap{display:grid;grid-template-columns:210px 1fr;gap:12px;margin:0 0 16px;align-items:stretch}
-.acgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.acgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .acard{background:#fff;border:1px solid var(--border);border-left:3px solid var(--pos);border-radius:var(--radius-md);padding:12px 14px;box-shadow:var(--shadow-xs);display:grid;gap:12px;align-content:center;min-width:0}
 .acard.ac2{grid-column:span 2;grid-template-columns:1fr 1fr}
 .actotal{background:var(--primary-soft);border-left-color:var(--primary)}
@@ -195,8 +195,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
 .accol.sep{border-left:1px dashed var(--border);padding-left:12px}
 .aclab{color:var(--text-muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acval{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1180px){.acgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense}}
-@media(max-width:760px){.acwrap{grid-template-columns:1fr}.acgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}}
+@media(max-width:760px){.acwrap{grid-template-columns:1fr}}
 .iconbtn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:5px 8px;cursor:pointer;color:var(--text-muted);display:inline-flex;align-items:center}
 .iconbtn:hover{color:var(--primary);border-color:#cbd5e1}
 .ctgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start}
@@ -230,7 +229,9 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
 .shopt.on{border-color:var(--primary);background:var(--primary-soft)}
 #modeBadge{padding:6px 12px;border-radius:9999px;font-weight:600;font-size:12px;border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary-text);cursor:pointer}
 #modeBadge.bad{background:var(--warn-soft);border-color:var(--warn-border);color:#92400e}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<base target="_blank">
 </head>
 <body>
 <div id="loginBox" hidden>
@@ -301,6 +302,8 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
         <label class="f">Operation<select id="fOp"></select></label>
         <label class="f">Details<select id="fDet"></select></label>
         <label class="f">Salary period<select id="fSal"></select></label>
+        <label class="f">From<input type="date" id="fFrom"></label>
+        <label class="f">To<input type="date" id="fTo"></label>
         <label class="f">Account (withdrawn or deposited)<select id="fAcc"></select></label>
         <label class="f">Category<select id="fCat"></select></label>
         <label class="f">Search the table (any column)<input type="search" id="fQ" placeholder="words, amount, date, account…"></label>
@@ -317,10 +320,11 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
       <div class="chips" id="chipsS"></div>
       <div class="group-title" style="margin-top:24px">Totals</div>
       <div class="summary" id="sum" style="margin-top:8px"></div>
+      <div class="panel" style="padding:14px 18px;margin-top:-6px"><div class="group-title" style="margin:0 0 8px">Monthly flow (filtered rows)</div><div id="flowBars"></div></div>
       <div class="group-title" style="margin-top:8px">Verification</div>
       <div id="checks" style="margin-top:8px"></div>
     </details>
-    <div class="inline" style="justify-content:flex-end;margin:0 0 10px"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Rows to load<select id="fRows"><option value="10">10</option><option value="30">30</option><option value="70">70</option><option value="100">100</option><option value="all">All</option></select></label></div>
+    <div class="inline" style="justify-content:flex-end;margin:0 0 10px"><button class="btn alt" id="csvBtn" type="button" style="margin-right:auto">Export CSV (filtered)</button><label class="f" style="flex-direction:row;align-items:center;gap:8px">Rows to load<select id="fRows"><option value="10">10</option><option value="30">30</option><option value="70">70</option><option value="100">100</option><option value="all">All</option></select></label></div>
     <div class="tablewrap"><table id="tbl"></table></div>
     <p style="text-align:center"><button class="btn alt" id="more" hidden></button></p>
   </section>
@@ -533,7 +537,7 @@ const MANUAL = ['My Relatives','Travels','Sakani','My Incomes','Loan installment
 const PEOPLE = ['DAD','MOM','MUNA','MURTAJA','ALI','ABO MAYTHAM','MURTADHA','MOHAMMED','BUSHRA','WALAA','MUJTABA','ZAHRAA'];
 const OPS = ['All','Expenses','Incomes','Between Acounts'];
 const DEFAULT_CATS = ['Income','Debts','Community & Car','My Relatives','Travels','Electronics','Shopping','2nd Car'];
-const SALARY = ['26/02/26','26/03/26','27/04/26','27/05/26','28/06/26','27/07/26','27/08/26','27/09/26','27/10/26','26/11/26','27/12/26','27/01/27','28/02/27'];
+let SALARY = ['26/02/26','26/03/26','27/04/26','27/05/26','28/06/26','27/07/26','27/08/26','27/09/26','27/10/26','26/11/26','27/12/26','27/01/27','28/02/27'];   // defaults; a dashboard with server constants can override these (applyServerCfg)
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -542,11 +546,15 @@ const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = set
 const money = n => (n || 0).toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const dmyToIso = s => { const [d, m, y] = s.split('/'); return '20' + y + '-' + m + '-' + d; };
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const PERIODS = SALARY.map((s, i) => {
-  const start = dmyToIso(s);
-  const end = i < SALARY.length - 1 ? addDays(dmyToIso(SALARY[i + 1]), -1) : addDays(start, 30);
-  return {label: s + '  →  ' + end.split('-').reverse().join('/'), start, end};
-});
+let PERIODS = [];
+function buildPeriods() {
+  PERIODS = SALARY.map((s, i) => {
+    const start = dmyToIso(s);
+    const end = i < SALARY.length - 1 ? addDays(dmyToIso(SALARY[i + 1]), -1) : addDays(start, 30);
+    return {label: s + '  →  ' + end.split('-').reverse().join('/'), start, end};
+  });
+}
+buildPeriods();
 
 let dataReady = false;                    // true once the ledger (saved copy or fresh read) is in memory; balances are only computed after that
 let localAdds = [];                       // entries saved while the ledger is still loading
@@ -574,8 +582,11 @@ const cats = () => cfg.cats && cfg.cats.length ? cfg.cats : DEFAULT_CATS;
 const isCbDet = d => String(d || '').replace(/\s/g, '').toLowerCase() === 'cashback';
 const cbp = r => (r.cbp !== undefined ? r.cbp : r.amt2) || 0;   // extra cash back = sheet column P (falls back to the 2nd Amount column)
 let cbInfo = null;
-const CB_P_ACCOUNT = 'Ahli Credit2';   // like your formula, the whole of column P (SUM(P2:P)) belongs to this account
-function linkCb() { rows.forEach(r => { r.cbx = cbp(r); r.cbOf = 0; r.cbIsEntry = isCbDet(r.det); }); }
+let CB_P_ACCOUNT = 'Ahli Credit2';   // like your formula, the whole of column P (SUM(P2:P)) belongs to this account (overridable via server constants)
+function linkCb() { rows.forEach(r => { r.cbx = cbp(r); r.cbOf = 0; r.cbIsEntry = isCbDet(r.det); }); reindexRows(); }
+function reindexRows() {   // precomputed lowercase search string + uppercased extras: the filters stay fast on big ledgers
+  rows.forEach(r => { r._exUp = (r.ex || '').toUpperCase(); r._search = [rl(r), r.date, r.op2, r.wd, r.dep, r.o1, r.o2, r.amt, r.fee, r.cbx, r.det, r.cat, r.sub, r.ex, r.sms].join(' ').toLowerCase(); });
+}
 function refreshAccFilter() { const cur = $('fAcc').value || 'All'; $('fAcc').innerHTML = opt(['All', ...accountNames()], cur); }
 function accountNames() {
   const s = new Set(cfg.accounts || []);
@@ -624,14 +635,29 @@ function load(force) {
   }).dashGetData(!!force, sheetMode);
 }
 function showErr(e) { $('loading').hidden = true; $('accStale').textContent = $('accStale').textContent.replace('· updating…', '· could not update'); $('err').style.display = 'block'; $('err').textContent = 'Could not read the sheet: ' + (e && e.message || e); }
+function applyServerCfg(c) {   // server constants (saved via the editor fn dashSetConstants_) override the compiled-in defaults
+  try {
+    if (!c || typeof c !== 'object') return;
+    Object.keys(PEOPLE_RE).forEach(k => delete PEOPLE_RE[k]);
+    if (Array.isArray(c.salary) && c.salary.length) { SALARY.length = 0; SALARY.push(...c.salary); buildPeriods(); }
+    if (Array.isArray(c.auto) && c.auto.length) { AUTO.length = 0; AUTO.push(...c.auto); }
+    if (Array.isArray(c.manual) && c.manual.length) { MANUAL.length = 0; MANUAL.push(...c.manual); }
+    if (Array.isArray(c.people) && c.people.length) { PEOPLE.length = 0; PEOPLE.push(...c.people); }
+    if (Array.isArray(c.cardOrder) && c.cardOrder.length) { CARD_ORDER.length = 0; CARD_ORDER.push(...c.cardOrder); }
+    if (c.cbAccount) CB_P_ACCOUNT = String(c.cbAccount);
+    if (c.creditBonus && typeof c.creditBonus === 'object') { Object.keys(CREDIT_BONUS).forEach(k => delete CREDIT_BONUS[k]); Object.assign(CREDIT_BONUS, c.creditBonus); }
+  } catch (e) { console.error('applyServerCfg', e); }
+}
 function init(d) {
   if (!d || !Array.isArray(d.rows)) { showErr(new Error('The backend sent an empty reply. Press Reload.')); return; }
   cbInfo = d.cbCol || null;
   cfg = d.cfg || {}; presentOpen = d.presentOpenings || {};
+  applyServerCfg(cfg);
   cfg.opening = d.openings || cfg.opening || {};   // opening credit: sheet Accounts, R2:S13 cfg.subs = cfg.subs || {}; cfg.accounts = cfg.accounts || [];
   rows = d.rows.map(r => Object.assign(r, {op2: normOp(r)}));
   localAdds = localAdds.filter(a => Date.now() - a.addedAt < 900000 && !rows.some(x => x.r === a.r && x.ts === a.ts));
   localAdds.forEach(a => rows.push(a));       // a read that started before the save does not make the new entry disappear
+  pend = {};                                  // pending categorizations are dropped on every fresh read: their rows may have moved
   // Sheet 2: sorted by action date, then H, then M, then timestamp
   rows.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.h - b.h || a.m - b.m || a.ts.localeCompare(b.ts));
   linkCb(); aeRefillAccounts();
@@ -701,28 +727,47 @@ function labelSubs() {                          // sub-category labels: of the s
   return [...s].sort((a, b) => a.localeCompare(b));
 }
 function refreshLabelChips() { mkChips(labelCats(), chipC, 'chipsC'); mkChips(labelSubs(), chipS, 'chipsS'); }
+const FILTER_KEY = () => 'mb_filters_v1_' + sheetMode;   // the filter state is remembered per sheet mode, on this device only
+function saveFilterState() {
+  try { localStorage.setItem(FILTER_KEY(), JSON.stringify({op: $('fOp').value, det: $('fDet').value, sal: $('fSal').value, acc: $('fAcc').value, cat: $('fCat').value, q: $('fQ').value, from: $('fFrom').value, to: $('fTo').value, chipMode: chipMode, P: [...chipP], D: [...chipD], C: [...chipC], S: [...chipS]})); } catch (e) { /* storage full: skip */ }
+}
+function restoreFilterState() {
+  let s; try { s = JSON.parse(localStorage.getItem(FILTER_KEY())); } catch (e) { s = null; }
+  if (!s || typeof s !== 'object') return;
+  const setIf = (id, v) => { if (v !== undefined && v !== null && [...$(id).options].some(o => o.value === v)) $(id).value = v; };
+  setIf('fOp', s.op); setIf('fDet', s.det); setIf('fAcc', s.acc); setIf('fCat', s.cat);
+  if (s.sal !== undefined && s.sal !== null && (s.sal === '' || PERIODS[+s.sal])) $('fSal').value = s.sal;
+  $('fQ').value = s.q || ''; $('fFrom').value = s.from || ''; $('fTo').value = s.to || '';
+  chipP = new Set(s.P || []); chipD = new Set(s.D || []); chipC = new Set(s.C || []); chipS = new Set(s.S || []);
+  if (s.chipMode === 'all' || s.chipMode === 'any') chipMode = s.chipMode;
+}
 function buildFilters() {
   $('fOp').innerHTML = opt(OPS);
   { const cur = $('fAcc').value || 'All'; $('fAcc').innerHTML = opt(['All', ...accountNames()], cur); }
   $('fDet').innerHTML = opt(['All', ...AUTO, ...MANUAL]);
   $('fSal').innerHTML = '<option value="">All dates</option>' + PERIODS.map((p, i) => '<option value="' + i + '">' + esc(p.label) + '</option>').join('');
   $('fCat').innerHTML = opt(['All', ...AUTO, ...cats()]);
+  restoreFilterState();
   mkChips(PEOPLE, chipP, 'chipsP'); mkChips([...AUTO, ...MANUAL], chipD, 'chipsD'); refreshLabelChips();
 }
+const PEOPLE_RE = {};
 function personHit(r, name) {
-  const re = new RegExp('(^|[^A-Z])' + name + '($|[^A-Z])');
-  return re.test((r.ex || '').toUpperCase());
+  const re = PEOPLE_RE[name] || (PEOPLE_RE[name] = new RegExp('(^|[^A-Z])' + name + '($|[^A-Z])'));
+  return re.test(r._exUp || '');
 }
 function filtered() {
   const acc = $('fAcc').value || 'All', op = $('fOp').value, det = $('fDet').value, cat = $('fCat').value, q = $('fQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const p = $('fSal').value === '' ? null : PERIODS[+$('fSal').value];
+  const from = $('fFrom').value, to = $('fTo').value;
   return rows.filter(r => {
     if (op !== 'All' && r.op2 !== op) return false;
-    if (acc !== 'All' && r.wd !== acc && r.dep !== acc) return false;
+    if (acc !== 'All' && r.wd !== acc && r.dep !== acc && r.o1 !== acc && r.o2 !== acc) return false;
     if (det !== 'All' && r.det !== det) return false;
     if (cat !== 'All' && catOf(r) !== cat) return false;
     if (p && !(r.date >= p.start && r.date <= p.end)) return false;
-    if (q.length) { const s = [rl(r), r.date, r.op2, r.wd, r.dep, r.amt, r.fee, r.cbx, r.det, r.cat, r.sub, r.ex, r.sms].join(' ').toLowerCase(); if (!q.every(w => s.includes(w))) return false; }
+    if (from && r.date < from) return false;
+    if (to && r.date > to) return false;
+    if (q.length && !q.every(w => (r._search || '').includes(w))) return false;
     if (chipP.size || chipD.size || chipC.size || chipS.size) {
       const hit = [...chipP].map(n => personHit(r, n)).concat([...chipD].map(x => r.det === x), [...chipC].map(x => catOf(r) === x), [...chipS].map(x => r.sub === x));
       if (chipMode === 'all') { if (!hit.every(Boolean)) return false; }          // every selected chip must match
@@ -776,8 +821,9 @@ function renderRecords() {
     '<span style="border-left:3px solid var(--neg)"><span>Total Expenses</span><b style="color:var(--neg)">-' + money(exp) + ' SAR</b></span>' +
     '<span><span>Transfers (Between)</span><b>' + money(btw) + ' SAR</b></span>' +
     '<span title="Fees column + rows with Details = Fees"><span>Fees</span><b>' + money(fee) + ' SAR</b></span>' +
-    '<span><span>Cash Back</span><b style="color:#0284c7">' + money(cbTot) + ' SAR</b></span>' +
+    '<span><span>Cash Back</span><b style="color:var(--cb)">' + money(cbTot) + ' SAR</b></span>' +
     '<span style="border-left:3px solid var(--primary);background:var(--primary-soft)"><span>Net Cashflow</span><b style="color:var(--primary-text)">' + money(inc - exp - feeCol) + ' SAR</b></span>';
+  renderFlowBars(f);
   const nAct = ['fOp', 'fDet', 'fSal', 'fAcc', 'fCat'].filter(id => $(id).selectedIndex > 0).length + (chipP.size ? 1 : 0) + (chipD.size ? 1 : 0) + (chipC.size ? 1 : 0) + (chipS.size ? 1 : 0) + ($('fQ').value.trim() ? 1 : 0);
   $('filtHint').textContent = nAct ? nAct + ' active' : 'none active';
   $('sumHint').textContent = view.length + ' rows · Net ' + money(inc - exp - feeCol) + ' SAR';
@@ -797,7 +843,7 @@ function renderRecords() {
       td(['dep', 'o2'], 'acc', '', esc(r.dep), ' data-acc="' + esc(r.dep) + '"') +
       td(['amt'], 'n amt', '', sign + money(r.amt)) +
       td(['fee'], 'n', 'color:var(--text-muted)', r.fee ? money(r.fee) : '—') +
-      td(['amt2', 'cbp', 'sms2'], 'n', 'color:#0284c7;font-weight:600', r.cbx ? '+' + money(r.cbx) : '—') +
+      td(['amt2', 'cbp', 'sms2'], 'n', 'color:var(--cb);font-weight:600', r.cbx ? '+' + money(r.cbx) : '—') +
       '<td class="after">' + (afterMap[r.r] || []).map(a => '<div title="' + esc(a[0]) + (CREDIT_BONUS.hasOwnProperty(a[0]) ? ' · CREDIT ' + money(CREDIT_BONUS[a[0]] + a[1]) : '') + '"><span class="afn">' + esc(CARD_LABEL[a[0]] || a[0]) + '</span> <b style="color:' + (a[1] < 0 ? 'var(--neg)' : 'var(--text-main)') + '">' + money(a[1]) + '</b></div>').join('') + '</td>' +
       td(['det'], '', '', '<b>' + esc(r.det) + '</b>') +
       '<td>' + (c ? '<span class="tag">' + esc(full) + '</span>' : (needsCat(r) ? '<span class="tag" style="background:var(--warn-soft);color:#b45309;border-color:var(--warn-border)">needs category</span>' : '')) + '</td>' +
@@ -807,6 +853,25 @@ function renderRecords() {
   $('tbl').innerHTML = head + body;
   $('more').hidden = view.length <= shown; $('more').textContent = 'Show ' + Math.min(pageSize(), view.length - shown) + ' more (' + (view.length - shown) + ' left)';
 }
+
+function renderFlowBars(f) {   // CSS bars, no chart library: income vs expense per month for the filtered rows
+  const byM = {};
+  f.forEach(r => { if (!r.date) return; const m = r.date.slice(0, 7); const o = byM[m] || (byM[m] = {inc: 0, exp: 0}); if (r.op2 === 'Incomes') o.inc += r.amt; else if (r.op2 === 'Expenses') o.exp += r.amt; });
+  const months = Object.keys(byM).sort();
+  if (!months.length) { $('flowBars').innerHTML = '<span style="color:var(--text-muted);font-size:12.5px">No dated rows in this filter.</span>'; return; }
+  const max = Math.max(...months.map(m => Math.max(byM[m].inc, byM[m].exp)), 1);
+  $('flowBars').innerHTML = months.slice(-18).map(m => { const o = byM[m];
+    return '<div style="display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center;margin:6px 0"><div style="font-family:\'JetBrains Mono\',monospace;font-size:11.5px;color:var(--text-muted)">' + m + '</div><div title="Income ' + money(o.inc) + ' · Expense ' + money(o.exp) + '"><div style="height:9px;border-radius:5px;background:var(--pos-soft);margin:2px 0;overflow:hidden"><i style="display:block;height:100%;width:' + (o.inc / max * 100) + '%;background:var(--pos)"></i></div><div style="height:9px;border-radius:5px;background:var(--neg-soft);overflow:hidden"><i style="display:block;height:100%;width:' + (o.exp / max * 100) + '%;background:var(--neg)"></i></div></div></div>';
+  }).join('');
+}
+$('csvBtn').onclick = () => {   // one CSV of exactly what the filters show
+  const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [['Row', 'Date', 'H', 'M', 'Operation', 'Withdrawn', 'Deposited', 'Amount', 'Fees', 'Cash back', 'Details', 'Category', 'Sub-category', 'Extras'].map(cell).join(',')];
+  filtered().forEach(r => lines.push([rl(r), r.date, r.h, r.m, r.op2, r.wd, r.dep, r.amt, r.fee, r.cbx, r.det, r.cat, r.sub, r.ex].map(cell).join(',')));
+  const blob = new Blob(['\ufeff' + lines.join('\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mybudjet-records.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
 
 /* ---------- Sheet 4: accounts + verification ---------- */
 function calc() {
@@ -1094,7 +1159,7 @@ const NEWSUB = '__new__';
 function subsFor(cat, skipRow) {              // sub-categories of one category: saved ones + those already used on rows or waiting to be saved
   const s = new Set((cfg.subs && cfg.subs[cat]) || []);
   rows.forEach(r => { if (r.cat === cat && r.sub) s.add(r.sub); });
-  Object.keys(pend).forEach(k => { if (+k !== skipRow && pend[k].cat === cat && pend[k].sub) s.add(pend[k].sub); });
+  Object.values(pend).forEach(p => { if (p.row !== skipRow && p.cat === cat && p.sub) s.add(p.sub); });
   return [...s].sort((a, b) => a.localeCompare(b));
 }
 const subOptions = (cat, sel, skipRow) => { const l = subsFor(cat, skipRow); if (sel && !l.includes(sel)) l.push(sel);
@@ -1112,15 +1177,15 @@ function renderCats() {
   fillBulkSub();
   if (!list.length) { $('ctbl').innerHTML = '<tr><td class="empty">Nothing to categorize. Manual rows (My Relatives, Travels, Sakani, …) will appear here.</td></tr>'; return; }
   $('ctbl').innerHTML = '<tr><th></th><th>Row</th><th>Date</th><th>Details</th><th class="n">Amount</th><th>Category</th><th>Sub-category</th><th>Extras</th></tr>' + list.slice(0, 300).map(r => {
-    const p = pend[r.r] || {cat: r.cat, sub: r.sub};
+    const p = pend[r.r + '|' + r.ts] || {cat: r.cat, sub: r.sub};
     return '<tr><td><input type="checkbox" class="ck" data-r="' + r.r + '"></td><td>' + rl(r) + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.det) + '</td><td class="n">' + money(r.amt) + '</td><td><select data-r="' + r.r + '" data-k="cat"><option value="">—</option>' + opt(cats(), p.cat) + '</select></td><td class="subcell">' + subCell(r.r, p.cat, p.sub) + '</td><td><div class="xcell" title="' + esc(r.ex) + '">' + esc(r.ex) + '</div></td></tr>';
   }).join('');
   $('saveCats').disabled = !Object.keys(pend).length;
 }
-function setPend(rn, k, v) {
-  const r = rows.find(x => x.r === rn);
-  pend[rn] = pend[rn] || {cat: r.cat, sub: r.sub};
-  pend[rn][k] = v;
+function setPend(r, k, v) {   // keyed by row + timestamp: a delete that shifts row numbers can never send this edit to the wrong row
+  const key = r.r + '|' + r.ts;
+  pend[key] = pend[key] || {row: r.r, ts: r.ts, cat: r.cat, sub: r.sub};
+  pend[key][k] = v;
   $('saveCats').disabled = false; $('saveMsg').textContent = Object.keys(pend).length + ' unsaved change(s)';
 }
 
@@ -1139,25 +1204,25 @@ $('tbl').onclick = e => {
   if (b) { const row = rows.find(x => x.r === +(b.dataset.edit || b.dataset.del)); if (row) { if (b.dataset.edit) editEntry(row); else deleteEntry(row); } return; }
   const a = e.target.dataset.acc; if (a) { $('fAcc').value = a; shown = pageSize(); renderRecords(); }
 };
-['fOp', 'fDet', 'fSal', 'fCat', 'fAcc'].forEach(id => $(id).onchange = () => { shown = pageSize(); renderRecords(); });
-$('fQ').oninput = debounce(() => { shown = pageSize(); renderRecords(); }, 200);
+['fOp', 'fDet', 'fSal', 'fCat', 'fAcc', 'fFrom', 'fTo'].forEach(id => $(id).onchange = () => { shown = pageSize(); saveFilterState(); renderRecords(); });
+$('fQ').oninput = debounce(() => { shown = pageSize(); saveFilterState(); renderRecords(); }, 200);
 $('more').onclick = () => { shown += pageSize(); renderRecords(); };
 $('fRows').onchange = () => { try { localStorage.setItem('mb_rows', $('fRows').value); } catch (e) { /* ignore */ } shown = pageSize(); renderRecords(); };
 function chipClick(set, id) {
   $(id).onclick = e => {
     const v = e.target.dataset.v; if (!v) return;
     set.has(v) ? set.delete(v) : set.add(v);
-    e.target.classList.toggle('on'); shown = pageSize(); renderRecords();
+    e.target.classList.toggle('on'); shown = pageSize(); saveFilterState(); renderRecords();
   };
 }
 chipClick(chipP, 'chipsP'); chipClick(chipD, 'chipsD'); chipClick(chipS, 'chipsS');
-$('chipsC').onclick = e => { const v = e.target.dataset.v; if (!v) return; chipC.has(v) ? chipC.delete(v) : chipC.add(v); mkChips(labelCats(), chipC, 'chipsC'); mkChips(labelSubs(), chipS, 'chipsS'); shown = pageSize(); renderRecords(); };   // the sub-category labels follow the chosen categories
+$('chipsC').onclick = e => { const v = e.target.dataset.v; if (!v) return; chipC.has(v) ? chipC.delete(v) : chipC.add(v); mkChips(labelCats(), chipC, 'chipsC'); mkChips(labelSubs(), chipS, 'chipsS'); shown = pageSize(); saveFilterState(); renderRecords(); };   // the sub-category labels follow the chosen categories
 $('clrC').onclick = () => { chipC.clear(); refreshLabelChips(); shown = pageSize(); renderRecords(); };
 $('clrS').onclick = () => { chipS.clear(); refreshLabelChips(); shown = pageSize(); renderRecords(); };
 $('clrP').onclick = () => { chipP.clear(); buildFilters(); chipClick(chipP, 'chipsP'); chipClick(chipD, 'chipsD'); renderRecords(); };
-function clearRecordFilters() {          // every selected filter at once: the five lists, the search box and both chip groups
-  chipP.clear(); chipD.clear(); chipC.clear(); chipS.clear(); $('fQ').value = '';
-  buildFilters(); chipClick(chipP, 'chipsP'); chipClick(chipD, 'chipsD'); shown = pageSize(); renderRecords();
+function clearRecordFilters() {          // every selected filter at once: the lists, the search box, both chip groups and the date range
+  chipP.clear(); chipD.clear(); chipC.clear(); chipS.clear(); $('fQ').value = ''; $('fFrom').value = ''; $('fTo').value = '';
+  buildFilters(); chipClick(chipP, 'chipsP'); chipClick(chipD, 'chipsD'); shown = pageSize(); saveFilterState(); renderRecords();
 }
 $('clrAll').onclick = clearRecordFilters;
 $('chipMode').onclick = e => { const m = e.target.dataset.m; if (!m) return; chipMode = m; try { localStorage.setItem('mb_chipmode', m); } catch (er) { /* ignore */ } syncChipMode(); shown = pageSize(); renderRecords(); };
@@ -1176,26 +1241,27 @@ $('addAcc').onclick = () => {
 };
 $('ctbl').addEventListener('click', e => { const x = e.target.closest('.xcell'); if (x) x.classList.toggle('open'); });   // tap an Extras note to read all of it
 $('ctbl').onchange = e => {
-  const rn = +e.target.dataset.r, k = e.target.dataset.k; if (!rn || !k) return;
+  const row = rows.find(x => x.r === +e.target.dataset.r), k = e.target.dataset.k; if (!row || !k) return;
   const td = e.target.closest('tr').querySelector('td.subcell');
+  const pkey = row.r + '|' + row.ts;
   if (k === 'cat') {                                                   // a new Category: keep the Sub-category only if it belongs to it
-    const cur = (pend[rn] || rows.find(x => x.r === rn)).sub, cat = e.target.value;
-    setPend(rn, 'cat', cat);
-    if (cur && !subsFor(cat, rn).includes(cur)) setPend(rn, 'sub', '');
-    td.innerHTML = subCell(rn, cat, pend[rn].sub);
+    const cur = (pend[pkey] || row).sub, cat = e.target.value;
+    setPend(row, 'cat', cat);
+    if (cur && !subsFor(cat, row.r).includes(cur)) setPend(row, 'sub', '');
+    td.innerHTML = subCell(row.r, cat, pend[pkey].sub);
   } else if (e.target.tagName === 'INPUT') {                           // a typed new Sub-category
-    const v = e.target.value.trim();
-    if (v) setPend(rn, 'sub', v); else td.innerHTML = subCell(rn, pend[rn] ? pend[rn].cat : '', pend[rn] ? pend[rn].sub : '');
+    const v = e.target.value.trim(), p = pend[pkey];
+    if (v) setPend(row, 'sub', v); else td.innerHTML = subCell(row.r, p ? p.cat : '', p ? p.sub : '');
   } else if (e.target.value === NEWSUB) {
-    td.innerHTML = '<input type="text" data-r="' + rn + '" data-k="sub" placeholder="New sub-category">'; td.firstChild.focus();
-  } else setPend(rn, 'sub', e.target.value);
+    td.innerHTML = '<input type="text" data-r="' + row.r + '" data-k="sub" placeholder="New sub-category">'; td.firstChild.focus();
+  } else setPend(row, 'sub', e.target.value);
 };
 $('showAll').onchange = renderCats;
 $('bCat').onchange = fillBulkSub;
 $('bSub').onchange = () => { const n = $('bSub').value === NEWSUB; $('bSubNew').classList.toggle('hide', !n); if (n) $('bSubNew').focus(); };
 $('bApply').onclick = () => {
   const c = $('bCat').value, s = ($('bSub').value === NEWSUB ? $('bSubNew').value : $('bSub').value).trim();
-  document.querySelectorAll('.ck:checked').forEach(ck => { const rn = +ck.dataset.r; setPend(rn, 'cat', c); setPend(rn, 'sub', s); });
+  document.querySelectorAll('.ck:checked').forEach(ck => { const row = rows.find(x => x.r === +ck.dataset.r); if (row) { setPend(row, 'cat', c); setPend(row, 'sub', s); } });
   const keep = [...document.querySelectorAll('.ck:checked')].map(x => x.dataset.r);
   renderCats(); keep.forEach(r => { const el = document.querySelector('.ck[data-r="' + r + '"]'); if (el) el.checked = true; });
 };
@@ -1214,7 +1280,7 @@ $('addCat').onclick = () => {
   $('newCat').value = ''; google.script.run.dashSaveCfg(JSON.stringify(cfg)); buildFilters(); chipClick(chipP, 'chipsP'); chipClick(chipD, 'chipsD'); renderCats();
 };
 $('saveCats').onclick = () => {
-  const items = Object.keys(pend).map(k => ({row: Math.abs(+k), id: +k, sh: +k < 0 ? 'O' : 'E', cat: pend[k].cat || '', sub: (pend[k].sub || '').trim()}));
+  const items = Object.values(pend).map(p => ({row: Math.abs(p.row), id: p.row, ts: p.ts, sh: p.row < 0 ? 'O' : 'E', cat: p.cat || '', sub: (p.sub || '').trim()}));   // ts lets the backend refuse writes to a moved/changed row
   items.forEach(it => { if (it.cat && it.sub) { cfg.subs[it.cat] = cfg.subs[it.cat] || []; if (!cfg.subs[it.cat].includes(it.sub)) cfg.subs[it.cat].push(it.sub); } });
   $('saveCats').disabled = true; $('saveMsg').textContent = 'Saving…';
   google.script.run.withSuccessHandler(() => {
