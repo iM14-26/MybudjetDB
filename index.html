@@ -230,6 +230,8 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
 .shopt.on{border-color:var(--primary);background:var(--primary-soft)}
 #modeBadge{padding:6px 12px;border-radius:9999px;font-weight:600;font-size:12px;border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary-text);cursor:pointer}
 #modeBadge.bad{background:var(--warn-soft);border-color:var(--warn-border);color:#92400e}
+#fySel{padding:6px 28px 6px 12px;font-size:12px;font-weight:600;border-radius:9999px;max-width:150px;cursor:pointer}
+#fyTbl input{width:100%;min-width:120px}
 </style>
 </head>
 <body>
@@ -262,6 +264,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
   <div class="header-actions">
     <span id="sync" style="color:var(--text-muted);font-size:12px"></span>
     <button class="btn alt" id="reload" type="button" title="Reload data"><span class="material-symbols-outlined" style="font-size:16px">sync</span><span class="lbl">Reload</span></button>
+    <select id="fySel" title="Financial year" hidden></select>
     <div id="modeBadge" hidden></div>
     <div id="creditStatus" title="Account credit vs the operations" hidden></div>
     <div id="status" title="Rows waiting to be categorized: open the Categorize tab"><span class="status-indicator-dot"></span><span>Loading…</span></div>
@@ -327,6 +330,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
 
   <section id="accounts" hidden>
     <div id="accStale" class="hide" style="color:var(--text-muted);font-size:12.5px;margin:0 0 8px"></div>
+    <div id="fyNote" class="hide" style="color:var(--text-muted);font-size:12.5px;margin:0 0 8px"></div>
     <div class="group-title" style="margin:0 0 8px;justify-content:space-between"><span>Total credit</span><button class="iconbtn" id="eyeBtn" type="button" title="Hide numbers"></button></div>
     <div class="acwrap" id="accCards"></div>
     <details class="panel" id="asofBox">
@@ -341,7 +345,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
     </details>
     <details class="panel" id="setBox">
       <summary class="fsum"><b>Settings</b></summary>
-      <nav id="setTabs"><button type="button" data-t="filter" class="on">Credit details</button><button type="button" data-t="accts">Accounts #</button><button type="button" data-t="cards">Cards</button><button type="button" data-t="sheets">Sheets</button></nav>
+      <nav id="setTabs"><button type="button" data-t="filter" class="on">Credit details</button><button type="button" data-t="accts">Accounts #</button><button type="button" data-t="cards">Cards</button><button type="button" data-t="sheets">Sheets</button><button type="button" data-t="years">Financial years</button></nav>
       <div id="setFilter">
       <div class="group-title" style="margin-top:18px">Columns <button class="link" id="accColsAll" type="button">show all</button><button class="link" id="accColsNone" type="button">hide all</button></div>
       <div class="chips" id="accCols"></div>
@@ -394,6 +398,11 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
         <p style="color:var(--text-muted);font-size:12.5px;margin:10px 0 0">New entries are always saved to Entries. Rows of both sheets can be edited and categorized; OldEntries rows are numbered O1, O2 …</p>
         <div class="group-title" style="margin-top:18px">Carry-over check</div>
         <div id="carryOut"></div>
+      </div>
+      <div id="setYears" class="hide">
+        <p style="color:var(--text-muted);font-size:12.5px;margin:14px 0 0">Define your financial years by hand. Pick one in the header and every tab shows that year only. The credit then means the credit at the end of that year, with its Opening being the credit at its start.</p>
+        <div class="tablewrap" style="margin-top:12px"><table id="fyTbl"></table></div>
+        <div class="inline" style="margin-top:12px"><button class="btn alt" id="fyAdd" type="button">Add financial year</button><span id="fyMsg" style="color:var(--text-muted)"></span></div>
       </div>
     </details>
   </section>
@@ -533,20 +542,53 @@ const MANUAL = ['My Relatives','Travels','Sakani','My Incomes','Loan installment
 const PEOPLE = ['DAD','MOM','MUNA','MURTAJA','ALI','ABO MAYTHAM','MURTADHA','MOHAMMED','BUSHRA','WALAA','MUJTABA','ZAHRAA'];
 const OPS = ['All','Expenses','Incomes','Between Acounts'];
 const DEFAULT_CATS = ['Income','Debts','Community & Car','My Relatives','Travels','Electronics','Shopping','2nd Car'];
-const SALARY = ['26/02/26','26/03/26','27/04/26','27/05/26','28/06/26','27/07/26','27/08/26','27/09/26','27/10/26','26/11/26','27/12/26','27/01/27','28/02/27'];
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
 const money = n => (n || 0).toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-const dmyToIso = s => { const [d, m, y] = s.split('/'); return '20' + y + '-' + m + '-' + d; };
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const PERIODS = SALARY.map((s, i) => {
-  const start = dmyToIso(s);
-  const end = i < SALARY.length - 1 ? addDays(dmyToIso(SALARY[i + 1]), -1) : addDays(start, 30);
-  return {label: s + '  →  ' + end.split('-').reverse().join('/'), start, end};
-});
+const MONTHS3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const pad2 = n => String(n).padStart(2, '0');
+const dmy = iso => iso.split('-').reverse().join('/');
+function salaryStart(y, m) {                      // salary day of month m (0-11): the 27th; a Friday moves it to the 26th, a Saturday to the 28th
+  const wd = new Date(Date.UTC(y, m, 27)).getUTCDay();
+  return y + '-' + pad2(m + 1) + '-' + pad2(wd === 5 ? 26 : wd === 6 ? 28 : 27);
+}
+let PERIODS = [];                                 // salary periods: from a salary day to the day before the next one; rebuilt from the ledger
+function buildPeriods() {                         // every month the records cover (inside the chosen financial year, if any), newest first
+  const today = new Date().toISOString().slice(0, 10);
+  let lo = today, hi = today;
+  rows.forEach(r => { if (r.date) { if (r.date < lo) lo = r.date; if (r.date > hi) hi = r.date; } });
+  if (SC) { lo = SC.s; hi = SC.e; }
+  let y = +lo.slice(0, 4), m = +lo.slice(5, 7) - 1;
+  if (lo < salaryStart(y, m)) { m -= 1; if (m < 0) { m = 11; y -= 1; } }
+  const list = [];
+  for (let guard = 0; guard < 1200; guard++) {
+    const start = salaryStart(y, m); if (start > hi) break;
+    let ny = y, nm = m + 1; if (nm > 11) { nm = 0; ny += 1; }
+    const end = addDays(salaryStart(ny, nm), -1);
+    list.push({key: y + '-' + pad2(m + 1), start: start, end: end, label: MONTHS3[m] + ' ' + y + ' · ' + dmy(start) + ' → ' + dmy(end)});
+    y = ny; m = nm;
+  }
+  PERIODS = list.reverse();
+}
+const periodByKey = k => PERIODS.find(p => p.key === k) || null;
+function fillPeriodSelects() {                    // the chosen period stays chosen when the list is rebuilt
+  ['fSal', 'ctPeriod'].forEach(id => {
+    const el = $(id); if (!el) return; const cur = el.value;
+    el.innerHTML = '<option value="">All dates</option>' + PERIODS.map(p => '<option value="' + p.key + '">' + esc(p.label) + '</option>').join('');
+    if (cur && PERIODS.some(p => p.key === cur)) el.value = cur;
+  });
+}
+
+/* ---------- Financial years (defined by hand in Settings) ---------- */
+let SC = null, activeFy = 'all';                  // SC = {s, e, name} of the chosen year, or null for all years
+try { activeFy = localStorage.getItem('mb_fy') || 'all'; } catch (e) { /* ignore */ }
+const fyears = () => (cfg.fyears || []).slice().sort((a, b) => b.s.localeCompare(a.s));
+function refreshScope() { const y = activeFy === 'all' ? null : (cfg.fyears || []).find(x => x.id === activeFy); SC = y ? {s: y.s, e: y.e, name: y.n} : null; }
+const inScope = r => !SC || (!!r.date && r.date >= SC.s && r.date <= SC.e);
 
 let dataReady = false;                    // true once the ledger (saved copy or fresh read) is in memory; balances are only computed after that
 let localAdds = [];                       // entries saved while the ledger is still loading
@@ -591,7 +633,7 @@ function sessionAlive() {               // reads the expiry inside the sign-in t
   const t = localStorage.getItem('mb_session'); if (!t) return false;
   try { return +atob(t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/')).split('|')[1] > Date.now(); } catch (e) { return false; }
 }
-const creditKey = () => 'mb_credit_v1_' + sheetMode;        // Account Credit table only (no transactions); removed when you sign out
+const creditKey = () => 'mb_credit_v1_' + sheetMode + '_' + activeFy;        // Account Credit table only (no transactions); removed when you sign out
 function saveCredit(s) { try { localStorage.setItem(creditKey(), JSON.stringify(s)); } catch (e) { /* storage full: skip */ } }
 function renderCreditSnapshot() {         // shows the last known balances at once, before any data has arrived
   let s; try { s = JSON.parse(localStorage.getItem(creditKey())); } catch (e) { s = null; }
@@ -628,7 +670,8 @@ function init(d) {
   if (!d || !Array.isArray(d.rows)) { showErr(new Error('The backend sent an empty reply. Press Reload.')); return; }
   cbInfo = d.cbCol || null;
   cfg = d.cfg || {}; presentOpen = d.presentOpenings || {};
-  cfg.opening = d.openings || cfg.opening || {};   // opening credit: sheet Accounts, R2:S13 cfg.subs = cfg.subs || {}; cfg.accounts = cfg.accounts || [];
+  cfg.opening = d.openings || cfg.opening || {};
+  cfg.fyears = cfg.fyears || []; refreshScope(); fillFySelect();   // opening credit: sheet Accounts, R2:S13 cfg.subs = cfg.subs || {}; cfg.accounts = cfg.accounts || [];
   rows = d.rows.map(r => Object.assign(r, {op2: normOp(r)}));
   localAdds = localAdds.filter(a => Date.now() - a.addedAt < 900000 && !rows.some(x => x.r === a.r && x.ts === a.ts));
   localAdds.forEach(a => rows.push(a));       // a read that started before the save does not make the new entry disappear
@@ -648,6 +691,54 @@ function init(d) {
 }
 let dirty = {};
 function renderLazy(t) { if (!dirty[t]) return; dirty[t] = false; if (t === 'cats') renderCats(); else if (t === 'catview') renderCatView(); else if (t === 'cattot') renderCatTot(); }
+/* ---------- Financial years: header selector and the Settings editor ---------- */
+function fillFySelect() {
+  const ys = fyears();
+  if (activeFy !== 'all' && !ys.some(y => y.id === activeFy)) { activeFy = 'all'; refreshScope(); }
+  $('fySel').innerHTML = '<option value="all">All years</option>' + ys.map(y => '<option value="' + esc(y.id) + '">' + esc(y.n) + '</option>').join('');
+  $('fySel').value = activeFy; $('fySel').hidden = !ys.length;       // with no year defined the selector stays out of the way
+}
+function setFy(id) { activeFy = id; try { localStorage.setItem('mb_fy', id); } catch (e) { /* ignore */ } refreshScope(); shown = pageSize(); renderAll(); }
+$('fySel').onchange = () => setFy($('fySel').value);
+let fyT;
+const fySave = () => { clearTimeout(fyT); fyT = setTimeout(() => google.script.run.dashSaveCfg(JSON.stringify(cfg)), 600); };
+function renderYears() {
+  const ys = (cfg.fyears || []).slice().sort((a, b) => a.s.localeCompare(b.s));
+  $('fyTbl').innerHTML = '<tr><th>Name</th><th>Starts</th><th>Ends</th><th></th></tr>' + (ys.length ? ys.map(y => '<tr data-id="' + esc(y.id) + '"><td><input type="text" data-k="n" value="' + esc(y.n) + '"></td><td><input type="date" data-k="s" value="' + esc(y.s) + '"></td><td><input type="date" data-k="e" value="' + esc(y.e) + '"></td><td><button class="rowbtn del" data-del="1" type="button">Delete</button></td></tr>').join('') : '<tr><td colspan="4" class="empty">No financial years yet. Press "Add financial year".</td></tr>');
+  fyCheck();
+}
+function fyCheck() {                                                    // overlapping years are allowed but pointed out
+  const ys = (cfg.fyears || []).slice().sort((a, b) => a.s.localeCompare(b.s)), bad = [];
+  for (let i = 1; i < ys.length; i++) if (ys[i].s <= ys[i - 1].e) bad.push(ys[i - 1].n + ' / ' + ys[i].n);
+  $('fyMsg').style.color = bad.length ? 'var(--warn)' : 'var(--text-muted)';
+  $('fyMsg').textContent = bad.length ? 'These years overlap: ' + bad.join(', ') : '';
+}
+$('fyAdd').onclick = () => {
+  const ys = cfg.fyears = cfg.fyears || [], last = ys.reduce((m, y) => y.e > m ? y.e : m, '');
+  const s = last ? addDays(last, 1) : new Date().getFullYear() + '-01-01';
+  const sd = new Date(s + 'T00:00:00Z'); sd.setUTCFullYear(sd.getUTCFullYear() + 1);
+  const e = addDays(sd.toISOString().slice(0, 10), -1);                 // one year later, minus a day
+  let n = 'FY ' + s.slice(0, 4); while (ys.some(y => y.n === n)) n += '*';
+  ys.push({id: 'fy' + Date.now().toString(36), n: n, s: s, e: e});
+  renderYears(); fillFySelect(); fySave();
+};
+$('fyTbl').onchange = e => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+  const y = (cfg.fyears || []).find(x => x.id === tr.dataset.id), k = e.target.dataset.k; if (!y || !k) return;
+  const v = e.target.value.trim();
+  if (!v) { e.target.value = y[k]; return; }                           // a field cannot be left empty
+  const next = Object.assign({}, y, {[k]: v});
+  if (next.e < next.s) { $('fyMsg').style.color = 'var(--neg)'; $('fyMsg').textContent = 'The end date cannot be before the start date.'; e.target.value = y[k]; return; }
+  y[k] = v; fyCheck(); fillFySelect(); refreshScope(); renderAll(); fySave();
+};
+$('fyTbl').onclick = e => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  const id = b.closest('tr').dataset.id, y = (cfg.fyears || []).find(x => x.id === id);
+  if (!y || !confirm('Delete the financial year "' + y.n + '"? Your entries are not touched.')) return;
+  cfg.fyears = cfg.fyears.filter(x => x.id !== id);
+  if (activeFy === id) activeFy = 'all';
+  refreshScope(); renderYears(); fillFySelect(); renderAll(); fySave();
+};
 function carryCheck() {                         // OldEntries closing credit (from zero) of every account vs the opening credit of Entries
   if (sheetMode === 'entries') return null;
   const bal = {}, g = n => bal[n] || 0, r2 = v => Math.round(v * 100) / 100;
@@ -685,6 +776,7 @@ function setSheetMode(m) {
 $('sheetOpts').onchange = e => { if (e.target.name === 'sheetMode') setSheetMode(e.target.value); };
 $('modeBadge').onclick = () => { showTab('accounts'); $('setBox').open = true; showSetTab('sheets'); };
 function renderAll() {
+  buildPeriods(); fillPeriodSelects();
   renderSheets();
   refreshLabelChips();                           // Records and the status pill now; the two category tabs when opened
   renderRecords(); renderAccounts(); dirty = {cats: true, catview: true, cattot: true};
@@ -705,7 +797,7 @@ function buildFilters() {
   $('fOp').innerHTML = opt(OPS);
   { const cur = $('fAcc').value || 'All'; $('fAcc').innerHTML = opt(['All', ...accountNames()], cur); }
   $('fDet').innerHTML = opt(['All', ...AUTO, ...MANUAL]);
-  $('fSal').innerHTML = '<option value="">All dates</option>' + PERIODS.map((p, i) => '<option value="' + i + '">' + esc(p.label) + '</option>').join('');
+  buildPeriods(); fillPeriodSelects();
   $('fCat').innerHTML = opt(['All', ...AUTO, ...cats()]);
   mkChips(PEOPLE, chipP, 'chipsP'); mkChips([...AUTO, ...MANUAL], chipD, 'chipsD'); refreshLabelChips();
 }
@@ -715,8 +807,9 @@ function personHit(r, name) {
 }
 function filtered() {
   const acc = $('fAcc').value || 'All', op = $('fOp').value, det = $('fDet').value, cat = $('fCat').value, q = $('fQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const p = $('fSal').value === '' ? null : PERIODS[+$('fSal').value];
+  const p = $('fSal').value === '' ? null : periodByKey($('fSal').value);
   return rows.filter(r => {
+    if (!inScope(r)) return false;
     if (op !== 'All' && r.op2 !== op) return false;
     if (acc !== 'All' && r.wd !== acc && r.dep !== acc) return false;
     if (det !== 'All' && r.det !== det) return false;
@@ -811,9 +904,18 @@ function renderRecords() {
 /* ---------- Sheet 4: accounts + verification ---------- */
 function calc() {
   const A = {}, get = n => A[n] || (A[n] = {inn: 0, out: 0, fee: 0, cb: 0, cbE: 0, cbX: 0, feeDet: 0});
-  const t = {inc: 0, exp: 0, fee: 0, cb: 0, cbE: 0, cbX: 0, ign: []}, bad = [];   // cbE = separate Cash Back entries, cbX = extra column
+  const t = {inc: 0, exp: 0, fee: 0, cb: 0, cbE: 0, cbX: 0, ign: []}, bad = [], pre = {}, gp = n => pre[n] || 0;   // cbE = separate Cash Back entries, cbX = extra column
   (cfg.accounts || []).forEach(get);
   rows.forEach(r => {
+    if (SC) {                                          // inside a financial year: rows before it only move the opening credit, rows after it are left out
+      if (!r.date || r.date > SC.e) return;
+      if (r.date < SC.s) {
+        if (r.dep) pre[r.dep] = gp(r.dep) + r.amt;
+        if (r.wd) pre[r.wd] = gp(r.wd) - r.amt - r.fee;
+        const c0 = cbp(r); if (c0) pre[CB_P_ACCOUNT] = gp(CB_P_ACCOUNT) + c0;
+        return;
+      }
+    }
     const isE = isCbDet(r.det);   // a separate Cash Back entry: its amount is the cash back, its extra column is ignored (same rule as the Records tab)
     if (r.dep) { const a = get(r.dep); a.inn += r.amt; if (isE) a.cbE += r.amt; }
     if (r.wd) { const a = get(r.wd); a.out += r.amt; a.fee += r.fee; if (r.det === 'Fees') a.feeDet += r.amt; }
@@ -824,8 +926,9 @@ function calc() {
     const miss = (r.op2 === 'Incomes' && !r.dep) || (r.op2 === 'Expenses' && !r.wd) || (r.op2 === 'Between Acounts' && !(r.dep && r.wd)) || (r.fee && !r.wd) || !r.date;
     if (miss) bad.push(r);
   });
+  Object.keys(pre).forEach(get);
   t.cb = t.cbE + t.cbX;
-  return {A, t, bad};
+  return {A, t, bad, pre};
 }
 const ICON = {                              // header indicators
   check: '<svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>',
@@ -911,13 +1014,13 @@ $('eyeBtn').innerHTML = hideNums ? EYE.off : EYE.on;
 const CREDIT_BONUS = {'Ahli Credit': 2500, 'Ahli Credit2': 6000};   // CREDIT = this amount + TOTAL CREDIT (only these two accounts)
 function renderAccounts() {
   if (!dataReady) return;                    // a half-loaded ledger would show (and save) wrong balances; the saved ones stay on screen
-  const {A, t, bad} = calc();
+  const {A, t, bad, pre} = calc();
   const names = Object.keys(A).sort();
   const S = {open: 0, dep: 0, out: 0, fd: 0, fc: 0, fa: 0, cx: 0, ce: 0, ca: 0, credit: 0};
   const KEYS = ['dep', 'out', 'fd', 'fc', 'fa', 'cx', 'ce', 'ca'];
   const snap = [], cards = [];
   const body = names.map(n => {
-    const a = A[n], open = +cfg.opening[n] || 0;
+    const a = A[n], open = (+cfg.opening[n] || 0) + (pre[n] || 0);
     const v = {
       dep: a.inn - a.cbE,            // Deposited, without its cash back (Details = Cash Back entries)
       out: a.out - a.feeDet,         // Withdrawn, without its fees (Details = Fees rows)
@@ -943,12 +1046,14 @@ function renderAccounts() {
     '<tr><td><b>Total</b></td><td class="n"><b>' + money(S.open) + '</b></td>' + KEYS.map(k => '<td class="n"><b>' + money(S[k]) + '</b></td>').join('') + '<td></td><td class="n"><b>' + money(S.credit) + '</b></td></tr>';       // the CREDIT column is not summed
   const sumOpen = S.open, sumCredit = S.credit;
   $('accStale').classList.add('hide');
+  $('fyNote').textContent = SC ? 'Financial year ' + SC.name + ' (' + dmy(SC.s) + ' → ' + dmy(SC.e) + '): Opening is the credit at its start, the credit shown is the credit at its end.' : '';
+  $('fyNote').classList.toggle('hide', !SC);
   renderAccCards(cards, S.credit);
   if (rows.length) saveCredit({v: 3, t: Date.now(), head: TH.map(c => c[0]), rows: snap, total: [S.open].concat(KEYS.map(k => S[k]), [S.credit])});   // kept for the next start
 
   const expected = sumOpen + t.inc - t.exp - t.fee + t.cbX;
   const diff = Math.round((sumCredit - expected) * 100) / 100;
-  const todo = rows.filter(needsCat);
+  const todo = rows.filter(r => inScope(r) && needsCat(r));
   const oldBackend = rows.length > 0 && rows.every(r => r.cbp === undefined);
   const checks = [
     {ok: bad.length === 0, t: 'Every row has the accounts and date its operation needs', s: bad.length ? bad.length + ' row(s) to fix in Responses: ' + bad.slice(0, 12).map(rl).join(', ') + (bad.length > 12 ? '…' : '') : rows.length + ' rows checked'},
@@ -1013,11 +1118,11 @@ const rowCat = r => catOf(r) || (needsCat(r) ? 'Uncategorized' : '');
 const CT_COLORS = [['#6aa84f', '#d9ead3'], ['#e69138', '#fce5cd'], ['#57bb8a', '#d9f2e6'], ['#b8975a', '#efe3cf'], ['#ffd966', '#fff2cc'], ['#6f8fa6', '#dde6ed'], ['#b7b7b7', '#efefef'], ['#6aa84f', '#d9ead3']];
 function renderCatTot() {
   const sel = $('ctPeriod');
-  if (!sel.options.length) sel.innerHTML = '<option value="">All dates</option>' + PERIODS.map((p, i) => '<option value="' + i + '">' + esc(p.label) + '</option>').join('');
-  const per = sel.value === '' ? null : PERIODS[+sel.value];
-  const used = rows.filter(r => r.op2 !== 'Between Acounts' && r.cat && (!per || (r.date >= per.start && r.date <= per.end)));
+  if (!sel.options.length) fillPeriodSelects();
+  const per = sel.value === '' ? null : periodByKey(sel.value);
+  const used = rows.filter(r => inScope(r) && r.op2 !== 'Between Acounts' && r.cat && (!per || (r.date >= per.start && r.date <= per.end)));
   const dagg = {}; AUTO.forEach(d => { dagg[d] = {inc: 0, out: 0}; });                       // the automatic Details: Mobiles, Net ... Kitchen Items
-  rows.filter(r => r.op2 !== 'Between Acounts' && AUTO.includes(r.det) && (!per || (r.date >= per.start && r.date <= per.end))).forEach(r => { if (r.op2 === 'Incomes') dagg[r.det].inc += r.amt; else dagg[r.det].out += r.amt; });
+  rows.filter(r => inScope(r) && r.op2 !== 'Between Acounts' && AUTO.includes(r.det) && (!per || (r.date >= per.start && r.date <= per.end))).forEach(r => { if (r.op2 === 'Incomes') dagg[r.det].inc += r.amt; else dagg[r.det].out += r.amt; });
   let dTotal = 0;
   const detailsCard = '<div class="ctcard" style="--h:#8ab4f8;--t:#e8f0fe"><div class="cthead">Expense details</div><table>' + AUTO.map(d => { const a = dagg[d], v = a.out - a.inc; dTotal += v;
     return '<tr class="ctrow" data-d="' + esc(d) + '"><td>' + esc(d) + '</td><td class="n" title="Outcome ' + money(a.out) + ' · Income ' + money(a.inc) + '">' + money(v) + '</td></tr>'; }).join('') +
@@ -1047,7 +1152,7 @@ const cvOpen = new Set();               // unfolded sub-categories, remembered w
 const cvKey = s => catTab + '\u0001' + s;
 function renderCatView() {
   const groups = {};
-  rows.forEach(r => { if (r.op2 === 'Between Acounts') return; const c = rowCat(r); if (c) (groups[c] = groups[c] || []).push(r); });
+  rows.forEach(r => { if (r.op2 === 'Between Acounts' || !inScope(r)) return; const c = rowCat(r); if (c) (groups[c] = groups[c] || []).push(r); });
   const order = [...cats(), ...AUTO, ...Object.keys(groups).filter(k => !cats().includes(k) && !AUTO.includes(k) && k !== 'Uncategorized'), 'Uncategorized'];
   const names = order.filter((c, i) => groups[c] && order.indexOf(c) === i);
   if (!names.length) {
@@ -1108,7 +1213,7 @@ function renderCats() {
   { const cur = $('newSubCat').value; $('newSubCat').innerHTML = opt(cats(), cur); }
   $('bCat').innerHTML = opt(cats());
   const all = $('showAll').checked;
-  const list = rows.filter(r => all ? (!AUTO.includes(r.det) && r.op2 !== 'Between Acounts') : needsCat(r)).reverse();
+  const list = rows.filter(r => inScope(r) && (all ? (!AUTO.includes(r.det) && r.op2 !== 'Between Acounts') : needsCat(r))).reverse();
   fillBulkSub();
   if (!list.length) { $('ctbl').innerHTML = '<tr><td class="empty">Nothing to categorize. Manual rows (My Relatives, Travels, Sakani, …) will appear here.</td></tr>'; return; }
   $('ctbl').innerHTML = '<tr><th></th><th>Row</th><th>Date</th><th>Details</th><th class="n">Amount</th><th>Category</th><th>Sub-category</th><th>Extras</th></tr>' + list.slice(0, 300).map(r => {
@@ -1651,7 +1756,7 @@ $('loginForm').onsubmit = async ev => {
   } catch (e) { $('loginMsg').textContent = e.message; }
   btn.disabled = false;
 };
-$('logoutBtn').onclick = () => { ['mb_session', 'mb_user', 'mb_pw_left', 'mb_pw_dismiss'].forEach(k => localStorage.removeItem(k)); wipeSaved(); try { SHEET_MODES.forEach(m => localStorage.removeItem('mb_credit_v1_' + m)); } catch (e) { /* ignore */ } location.reload(); };
+$('logoutBtn').onclick = () => { ['mb_session', 'mb_user', 'mb_pw_left', 'mb_pw_dismiss'].forEach(k => localStorage.removeItem(k)); wipeSaved(); try { Object.keys(localStorage).filter(k => k.startsWith('mb_credit_v1')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* ignore */ } location.reload(); };
 showWho();
 
 /* ---------- Password: 90-day expiry, daily reminders in the last 7 days, change dialog ---------- */
@@ -1813,10 +1918,11 @@ $('secHide').onclick = () => secHide('');
 let setTab = 'filter';
 function showSetTab(t) {
   setTab = t;
-  [['filter', 'setFilter'], ['accts', 'setAccts'], ['cards', 'setCards'], ['sheets', 'setSheets']].forEach(([k, id]) => $(id).classList.toggle('hide', k !== t));
+  [['filter', 'setFilter'], ['accts', 'setAccts'], ['cards', 'setCards'], ['sheets', 'setSheets'], ['years', 'setYears']].forEach(([k, id]) => $(id).classList.toggle('hide', k !== t));
   document.querySelectorAll('#setTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'cards') secHide('');                    // the private data never stays on screen when you leave its tab
   if (t === 'sheets') renderSheets();
+  if (t === 'years') renderYears();
   if (t === 'accts') shLoad(); else if (t === 'cards') setTimeout(() => $('secPin').focus(), 50);
 }
 $('setTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) showSetTab(b.dataset.t); };
