@@ -398,6 +398,8 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
         <p style="color:var(--text-muted);font-size:12.5px;margin:10px 0 0">New entries are always saved to Entries. Rows of both sheets can be edited and categorized; OldEntries rows are numbered O1, O2 …</p>
         <div class="group-title" style="margin-top:18px">Carry-over check</div>
         <div id="carryOut"></div>
+        <div class="group-title" style="margin-top:18px">Account names</div>
+        <div id="acctNames"></div>
       </div>
       <div id="setYears" class="hide">
         <p style="color:var(--text-muted);font-size:12.5px;margin:14px 0 0">Define your financial years by hand. Pick one in the header and every tab shows that year only. The credit then means the credit at the end of that year, with its Opening being the credit at its start.</p>
@@ -599,6 +601,21 @@ const rl = r => rlId(r.r);
 const SHEET_MODES = ['entries', 'old', 'both'];
 let sheetMode = 'entries', presentOpen = {};
 try { const m = localStorage.getItem('mb_sheetmode'); if (SHEET_MODES.includes(m)) sheetMode = m; } catch (e) { /* ignore */ }
+const ACCOUNT_ALIAS = {'SABB': 'Awwal Sabb'};      // the same bank written two ways; more can be added in Settings > Sheets
+let hasOld = true, mergedZero = false;
+const nameKey = s => String(s).toLowerCase().replace(/[\s_\-]+/g, '');
+function canon(n) {                                   // the account name used everywhere (the one in your Accounts list)
+  if (!n) return n;
+  const off = Object.keys(presentOpen), mine = cfg.aliases || {};
+  if (mine[n]) return mine[n];
+  if (off.includes(n)) return n;
+  if (ACCOUNT_ALIAS[n] && (!off.length || off.includes(ACCOUNT_ALIAS[n]))) return ACCOUNT_ALIAS[n];
+  return off.find(o => nameKey(o) === nameKey(n)) || n;
+}
+function canonRows() {                                // wdr / depr keep what the sheet really says
+  rows.forEach(r => { if (r.wdr === undefined) { r.wdr = r.wd; r.depr = r.dep; } r.wd = canon(r.wdr); r.dep = canon(r.depr); });
+  cfg.accounts = [...new Set((cfg.accounts || []).map(canon))];
+}
 function normOp(r) {
   const o = (r.op || '').toLowerCase();
   if (o.includes('between')) return 'Between Acounts';
@@ -672,7 +689,10 @@ function init(d) {
   cfg = d.cfg || {}; presentOpen = d.presentOpenings || {};
   cfg.opening = d.openings || cfg.opening || {};
   cfg.fyears = cfg.fyears || []; refreshScope(); fillFySelect();   // opening credit: sheet Accounts, R2:S13 cfg.subs = cfg.subs || {}; cfg.accounts = cfg.accounts || [];
+  hasOld = d.hasOld !== false; mergedZero = !!d.mergedZero;
+  if (!hasOld && sheetMode !== 'entries') { sheetMode = 'entries'; try { localStorage.setItem('mb_sheetmode', 'entries'); } catch (e) { /* ignore */ } }
   rows = d.rows.map(r => Object.assign(r, {op2: normOp(r)}));
+  canonRows();
   localAdds = localAdds.filter(a => Date.now() - a.addedAt < 900000 && !rows.some(x => x.r === a.r && x.ts === a.ts));
   localAdds.forEach(a => rows.push(a));       // a read that started before the save does not make the new entry disappear
   // Sheet 2: sorted by action date, then H, then M, then timestamp
@@ -753,12 +773,35 @@ function carryCheck() {                         // OldEntries closing credit (fr
     .sort((a, b) => ord(a.n) - ord(b.n) || a.n.localeCompare(b.n));
   return {list: list, ok: list.every(x => x.diff === 0), bad: list.filter(x => x.diff !== 0).length};
 }
+function renderAccountNames() {
+  const off = Object.keys(presentOpen), unified = {}, unknown = {}, mine = cfg.aliases || {};
+  rows.forEach(r => [[r.wdr, r.wd], [r.depr, r.dep]].forEach(([raw, n]) => {
+    if (raw && raw !== n) unified[raw + ' → ' + n] = (unified[raw + ' → ' + n] || 0) + 1;
+    if (n && off.length && !off.includes(n)) unknown[n] = (unknown[n] || 0) + 1;
+  }));
+  const muted = t => '<p style="color:var(--text-muted);font-size:12.5px;margin:6px 0">' + t + '</p>';
+  let html = Object.keys(unified).length ? muted('Read as one account: ' + Object.keys(unified).map(k => esc(k) + ' (' + unified[k] + (unified[k] === 1 ? ' row)' : ' rows)')).join(', ')) : '';
+  if (Object.keys(unknown).length) html += '<div class="tablewrap"><table><tr><th>Name not in your Accounts list</th><th class="n">Rows</th><th>Treat as</th><th></th></tr>' +
+    Object.keys(unknown).map(n => '<tr data-name="' + esc(n) + '"><td>' + esc(n) + '</td><td class="n">' + unknown[n] + '</td><td><select>' + '<option value="">Choose an account…</option>' + off.map(o => '<option>' + esc(o) + '</option>').join('') + '</select></td><td><button class="btn alt" data-merge="1" type="button">Merge</button></td></tr>').join('') + '</table></div>';
+  else html += muted('Every account name in the ledger matches your Accounts list.');
+  if (Object.keys(mine).length) html += muted('Your merges: ' + Object.keys(mine).map(k => esc(k) + ' → ' + esc(mine[k]) + ' <button class="link" data-unalias="' + esc(k) + '" type="button">undo</button>').join(', '));
+  $('acctNames').innerHTML = html;
+}
+function aliasChanged() { canonRows(); linkCb(); google.script.run.dashSaveCfg(JSON.stringify(cfg)); refreshAccFilter(); aeRefillAccounts(); renderAll(); }
+$('acctNames').onclick = e => {
+  const m = e.target.closest('button[data-merge]'), u = e.target.closest('button[data-unalias]');
+  if (m) { const tr = m.closest('tr'), to = tr.querySelector('select').value; if (!to) return; (cfg.aliases = cfg.aliases || {})[tr.dataset.name] = to; aliasChanged(); }
+  else if (u) { delete cfg.aliases[u.dataset.unalias]; aliasChanged(); }
+};
 function renderSheets() {
+  renderAccountNames();
+  document.querySelectorAll('#sheetOpts .shopt').forEach(l => l.classList.toggle('hide', !hasOld && l.dataset.m !== 'entries'));
   document.querySelectorAll('#sheetOpts .shopt').forEach(l => { const on = l.dataset.m === sheetMode; l.classList.toggle('on', on); l.querySelector('input').checked = on; });
   const c = carryCheck(), out = $('carryOut'), badge = $('modeBadge');
   badge.hidden = sheetMode === 'entries';
   badge.textContent = (sheetMode === 'old' ? 'OldEntries' : 'Both sheets') + (c && !c.ok ? ' ⚠' : '');
   badge.className = c && !c.ok ? 'bad' : ''; badge.title = 'Sheets in use. Press to open the settings.';
+  if (!hasOld) { out.innerHTML = '<span style="color:var(--text-muted)">OldEntries has been merged into Entries, so there is one sheet now' + (mergedZero ? ' and every account starts from zero' : '') + '. To look at one year, define it under Financial years.</span>'; return; }
   if (!c) { out.innerHTML = '<span style="color:var(--text-muted)">Choose OldEntries only or Both combined to run the check: per account, the credit OldEntries ends with should equal the opening credit of Entries.</span>'; return; }
   const col = v => 'color:' + (v < 0 ? 'var(--neg)' : 'var(--text-main)');
   out.innerHTML = '<div style="margin-bottom:8px;font-weight:600;color:' + (c.ok ? 'var(--pos)' : 'var(--warn)') + '">' + (c.ok ? 'OldEntries ends exactly where Entries starts, for every account.' : c.bad + ' account(s) do not carry over: check the OldEntries rows of those accounts.') + '</div>' +
