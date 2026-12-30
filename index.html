@@ -15,7 +15,7 @@
 <title>MyBudjet Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,add_circle,label,pie_chart,receipt_long,sync,table_chart&display=block" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_balance,add_circle,label,pie_chart,receipt_long,sync,table_chart,warning&display=block" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg-page:#f8fafc;--bg-card:#fff;--bg-card-subtle:#f1f5f9;--border:#e2e8f0;--border-focus:#0d9488;
 --text-main:#0f172a;--text-muted:#64748b;--text-subtle:#94a3b8;--primary:#0f766e;--primary-hover:#115e59;--primary-soft:#f0fdfa;--primary-border:#ccfbf1;--primary-text:#115e59;
@@ -230,6 +230,43 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
 .shopt.on{border-color:var(--primary);background:var(--primary-soft)}
 #fySel{padding:6px 28px 6px 12px;font-size:12px;font-weight:600;border-radius:9999px;max-width:150px;cursor:pointer}
 #fyTbl input{width:100%;min-width:120px}
+/* first screen, alerts, groups */
+.ovhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--text-muted);margin-bottom:6px}
+.ovhead b{color:var(--text-main);font-size:14px}
+#ovBox{padding:14px 18px;max-width:760px}
+table.ov td,table.ov th{padding:6px 4px;white-space:normal;position:static;background:none}
+table.ov th{text-transform:none;letter-spacing:0;font-size:12px;vertical-align:bottom}table.ov th small{font-weight:400}
+table.ov td.n,table.ov th.n{white-space:nowrap;padding-left:10px;font-size:13px;width:1%}
+@media(max-width:760px){#ovBox{padding:12px 12px}.ovsub td:first-child{padding-left:16px!important}.ovdeep td:first-child{padding-left:30px!important}}
+table.ov tr[data-fold],table.ov tr[data-go]{cursor:pointer}
+.ovmain td{font-weight:600}.ovmain.light td{font-weight:500}
+.ovsub td:first-child{padding-left:22px!important}.ovdeep td:first-child{padding-left:42px!important}
+.ovsub td,.ovdeep td{color:var(--text-muted);font-size:13px}.ovsum td{font-weight:600;color:var(--text-main)}
+.ovtotal td{font-weight:700;border-top:2px solid var(--text-main)}
+.ovpct td{color:var(--text-muted)}
+.ovsep td{font-size:11.5px;color:var(--text-subtle);padding-top:12px!important}
+.caret{display:inline-block;width:1.1em;color:var(--text-muted)}
+.picks{margin-top:0}.picks:empty{display:none}.picks .chip{padding:5px 11px}
+.ltag{color:var(--primary);font-weight:600}
+#aeWarn{margin-top:12px;padding:12px 14px;border:1px solid var(--warn-border);background:var(--warn-soft);border-radius:10px}
+#aeWarn ul{margin:6px 0 10px;padding-left:20px}
+#alTabs{display:flex;gap:4px}
+#alTabs button{border:0;background:none;padding:9px 14px;font:inherit;font-weight:500;color:var(--text-muted);cursor:pointer;border-radius:8px}
+#alTabs button.on{background:var(--primary-soft);color:var(--primary-text);font-weight:600}
+.alcard{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.alcard.on{border-color:var(--primary)}
+.alcard>.engrid,.alcard>.grprows,.alcard>.inline:not(.alact){grid-column:1/-1}
+.alhead{font:inherit;text-align:left;background:none;border:0;padding:2px;cursor:pointer;color:inherit;min-width:0}
+.alhead small{display:block;color:var(--text-subtle);font-size:11.5px;margin-top:2px}
+.almsg{display:block;margin-top:5px}
+.altag{background:var(--warn-soft);border-color:var(--warn-border);color:#92400e}
+.engrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.encard{border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;background:var(--bg-page);min-width:0}
+.enamt{font-weight:700;margin:3px 0}
+.ensms{color:var(--text-muted);font-size:12px;margin-top:6px;white-space:pre-line;overflow-wrap:anywhere}
+.grprows{margin-top:10px;max-height:340px;overflow:auto;border-top:1px solid var(--border)}
+.grprows label{display:grid;grid-template-columns:auto 84px 80px 1fr;gap:4px 10px;padding:8px 2px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;align-items:center}
+.grprows label b{text-align:right}.grprows label span:last-child{grid-column:2/-1;color:var(--text-muted);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -288,6 +325,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
   <button data-t="catview"><span class="material-symbols-outlined">pie_chart</span> Categories</button>
   <button data-t="cattot"><span class="material-symbols-outlined">table_chart</span> Category totals</button>
   <button data-t="cats"><span class="material-symbols-outlined">label</span> Categorize</button>
+  <button data-t="alerts"><span class="material-symbols-outlined">warning</span> Alerts<span id="alTabN"></span></button>
 </nav>
 <main>
   <div id="err"></div>
@@ -342,7 +380,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
     </details>
     <details class="panel" id="setBox">
       <summary class="fsum"><b>Settings</b></summary>
-      <nav id="setTabs"><button type="button" data-t="filter" class="on">Credit details</button><button type="button" data-t="accts">Accounts #</button><button type="button" data-t="cards">Cards</button><button type="button" data-t="sheets">Ledger</button><button type="button" data-t="years">Financial years</button></nav>
+      <nav id="setTabs"><button type="button" data-t="filter" class="on">Credit details</button><button type="button" data-t="accts">Accounts #</button><button type="button" data-t="cards">Cards</button><button type="button" data-t="sheets">Ledger</button><button type="button" data-t="years">Financial years</button><button type="button" data-t="learned">Learned</button></nav>
       <div id="setFilter">
       <div class="group-title" style="margin-top:18px">Columns <button class="link" id="accColsAll" type="button">show all</button><button class="link" id="accColsNone" type="button">hide all</button></div>
       <div class="chips" id="accCols"></div>
@@ -398,6 +436,11 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
         <div class="group-title" style="margin-top:18px">Account names</div>
         <div id="acctNames"></div>
       </div>
+      <div id="setLearned" class="hide">
+        <p style="color:var(--text-muted);font-size:12.5px;margin:14px 0 8px">Used by itself once you saved the same choice 3 times. "Forget" stops using it.</p>
+        <input type="search" class="tsearch" id="lnQ" placeholder="Search…">
+        <div class="tablewrap"><table id="lnTbl"></table></div>
+      </div>
       <div id="setYears" class="hide">
         <p style="color:var(--text-muted);font-size:12.5px;margin:14px 0 0">Define your financial years by hand. Pick one in the header and every tab shows that year only. The credit then means the credit at the end of that year, with its Opening being the credit at its start.</p>
         <div class="tablewrap" style="margin-top:12px"><table id="fyTbl"></table></div>
@@ -418,7 +461,17 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
     <div class="ctgrid" id="ctGrid"></div>
   </section>
 
+  <section id="alerts" hidden>
+    <div class="inline" style="justify-content:space-between;align-items:center;margin-bottom:10px"><nav id="alTabs"><button type="button" data-v="open" class="on">To review</button><button type="button" data-v="history">History</button></nav><button class="btn alt" id="alRecheck" type="button">Recheck all</button></div>
+    <p id="alNote" style="color:var(--text-muted);margin:0 0 12px;font-size:13px"></p>
+    <div id="alList"></div>
+  </section>
+
   <section id="cats" hidden>
+    <details class="panel" id="grpBox"><summary class="fsum"><b>Approve in groups</b><span class="hint" id="grpHead"></span></summary>
+      <p style="margin:10px 0"><span id="grpMsg" style="color:var(--text-muted)"></span> <button class="btn alt hide" id="grpUndo" type="button">Undo last approval</button></p>
+      <div id="grpList"></div>
+    </details>
     <div class="panel">
       <div class="inline">
         <label class="f">Category<select id="bCat"></select></label>
@@ -436,10 +489,11 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
       </div>
     </div>
     <div class="tablewrap"><table id="ctbl"></table></div>
-    <p><button class="btn" id="saveCats" disabled>Save to Responses sheet</button> <span id="saveMsg" style="color:var(--mute)"></span></p>
+    <p><button class="btn" id="saveCats" disabled>Save to the sheet</button> <span id="saveMsg" style="color:var(--mute)"></span></p>
   </section>
   <section id="add" hidden>
     <div id="aeEditBar" class="hide"><span id="aeEditText"></span><button class="btn alt" id="aeEditCancel" type="button">Cancel edit</button></div>
+    <div class="panel" id="ovBox"></div>
     <div class="panel">
       <label class="f">Bank SMS (paste here and the form fills itself)
         <textarea id="aeSms" rows="4" placeholder="Paste the full bank SMS here..."></textarea>
@@ -462,8 +516,10 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
         <label class="f">Date<input type="date" id="aeDate"></label>
         <label class="f">Hour<input type="text" id="aeH" inputmode="numeric" maxlength="2" placeholder="HH"></label>
         <label class="f">Minute<input type="text" id="aeM" inputmode="numeric" maxlength="2" placeholder="MM"></label>
-        <label class="f">Details<select id="aeDet"></select></label>
+        <label class="f"><span>Details <small id="aeDetTag" class="ltag"></small></span><select id="aeDet"></select><span class="chips picks" id="aeDetPicks"></span></label>
         <label class="f">Extras<input type="text" id="aeExtras" placeholder="Item, merchant, person..."></label>
+        <label class="f hide" id="aeCatBox"><span>Category <small id="aeCatTag" class="ltag"></small></span><select id="aeCat"></select><span class="chips picks" id="aeCatPicks"></span></label>
+        <label class="f hide" id="aeSubBox">Sub-category<select id="aeSub"></select><input type="text" id="aeSubNew" class="hide" placeholder="New sub-category"></label>
         <label class="f">Cash back<select id="aeCb"></select></label>
         <label class="f hide" id="aeCbAmtBox"><span id="aeCbLab">Cash back amount (0 is allowed)</span><input type="text" id="aeCbAmt" inputmode="decimal" placeholder="0.00"></label>
       </div>
@@ -472,6 +528,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
         <span><button class="btn alt" id="aePasteCb" type="button" style="margin-top:6px">Paste from clipboard</button></span>
       </label>
       <p id="aeErr" style="color:var(--neg);margin:10px 0 0"></p>
+      <div id="aeWarn" class="hide" role="alert"><b>Please check before saving</b><ul id="aeWarnList"></ul><div class="inline"><button class="btn" id="aeAnyway" type="button">Save anyway</button><button class="btn alt" id="aeBack" type="button">Go back</button></div></div>
       <p style="margin:10px 0 0"><button class="btn" id="aeSave" type="button">Submit entry</button> <span id="aeMsg" style="color:var(--mute)"></span></p>
     </div>
   </section>
@@ -483,7 +540,7 @@ td.edited,tr:hover td.edited{background:#fff2cc!important}
 // Paste your Apps Script web app URL here (ends with /exec). It is safe to commit; the token is not stored in this file.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwehuPHKbGyLzI7v3gee_r91UCXw58vYrsf1TdxrHMx8VO7jtRIX_DNnEpJOBwoxQk5IQ/exec';
 
-const RETRY_FNS = /^(dashGet|dashSaveCfg)/;              // reads/saves of settings are safe to repeat; entry submits are not
+const RETRY_FNS = /^(dashGet|dashSaveCfg|dashSaveAlerts)/;              // reads/saves of settings are safe to repeat; entry submits are not
 let loginWait = null, loginDone = null;
 function showLogin(msg) {
   $('loginMsg').textContent = msg || ''; $('loginBox').hidden = false;
@@ -674,7 +731,7 @@ function load(force) {
   if (have) setSync('Updating…'); else $('loading').hidden = false;
   google.script.run.withSuccessHandler(d => {
     if (d && Array.isArray(d.rows)) { saveCached(d); cfgFresh = true; }
-    init(d); setSync(d && Array.isArray(d.rows) ? 'Updated ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '');
+    init(d); if (d && Array.isArray(d.rows)) setTimeout(settleAlerts, 50); setSync(d && Array.isArray(d.rows) ? 'Updated ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '');
   }).withFailureHandler(e => {
     if (have) { setSync(''); $('err').style.display = 'block'; $('err').textContent = 'Could not refresh: ' + (e && e.message || e) + ' Showing saved data.'; }
     else showErr(e);
@@ -688,7 +745,7 @@ function init(d) {
   cfg.opening = d.openings || cfg.opening || {};
   cfg.fyears = cfg.fyears || []; refreshScope(); fillFySelect();
   cfg.subs = cfg.subs || {}; cfg.accounts = cfg.accounts || [];
-  openMode = d.openMode === 'zero' ? 'zero' : 'sheet';
+  openMode = d.openMode === 'zero' ? 'zero' : 'sheet'; ALERTS = d.alerts || []; LN = null; SCAN = null;
   rows = d.rows.map(r => Object.assign(r, {op2: normOp(r)}));
   canonRows();
   localAdds = localAdds.filter(a => Date.now() - a.addedAt < 900000 && !rows.some(x => x.ts === a.ts && x.amt === a.amt));
@@ -708,7 +765,7 @@ function init(d) {
   showTab(document.querySelector('#tabs .on').dataset.t);
 }
 let dirty = {};
-function renderLazy(t) { if (!dirty[t]) return; dirty[t] = false; if (t === 'cats') renderCats(); else if (t === 'catview') renderCatView(); else if (t === 'cattot') renderCatTot(); }
+function renderLazy(t) { if (!dirty[t]) return; dirty[t] = false; if (t === 'cats') renderCats(); else if (t === 'catview') renderCatView(); else if (t === 'cattot') renderCatTot(); else if (t === 'alerts') renderAlerts(); }
 /* ---------- Financial years: header selector and the Settings editor ---------- */
 function fillFySelect() {
   const ys = fyears();
@@ -823,10 +880,11 @@ $('openOpts').onchange = e => {
 };
 $('carryDate').onchange = () => { if (!$('carryDate').value) return; cfg.carryDate = $('carryDate').value; renderSheets(); renderAccounts(); google.script.run.dashSaveCfg(JSON.stringify(cfg)); };
 function renderAll() {
+  SCAN = null; renderOv();
   buildPeriods(); fillPeriodSelects();
   renderSheets();
   refreshLabelChips();                           // Records and the status pill now; the two category tabs when opened
-  renderRecords(); renderAccounts(); dirty = {cats: true, catview: true, cattot: true};
+  renderRecords(); renderAccounts(); dirty = {cats: true, catview: true, cattot: true, alerts: true};
   const cur = document.querySelector('#tabs .on'); if (cur) renderLazy(cur.dataset.t);
 }
 
@@ -1115,9 +1173,7 @@ function renderAccounts() {
   $('status').className = todo.length ? 'bad' : 'ok';                    // a number while rows wait to be categorized, a tick when none
   $('status').innerHTML = todo.length ? '<span class="pcount">' + todo.length + '</span>' : ICON.check;
   $('status').title = todo.length ? todo.length + ' row(s) to categorize. Open the Categorize tab' : 'Nothing to categorize';
-  $('creditStatus').hidden = false; $('creditStatus').className = diff === 0 ? 'ok' : 'bad';   // = when the Account credit matches the operations
-  $('creditStatus').innerHTML = diff === 0 ? ICON.equal : ICON.warn;
-  $('creditStatus').title = diff === 0 ? 'Account credit matches the operations' : 'Account credit differs from the operations by ' + money(diff);
+  creditDiff = diff; renderAlertBtn();
   $('verifDot').className = 'dot ' + (n ? 'bad' : 'ok');
   $('verifBadge').textContent = n ? n + ' of ' + checks.length + ' to review' : 'All ' + checks.length + ' passed';
 }
@@ -1265,7 +1321,7 @@ function renderCats() {
   $('bCat').innerHTML = opt(cats());
   const all = $('showAll').checked;
   const list = rows.filter(r => inScope(r) && (all ? (!AUTO.includes(r.det) && r.op2 !== 'Between Acounts') : needsCat(r))).reverse();
-  fillBulkSub();
+  fillBulkSub(); renderGroups();
   if (!list.length) { $('ctbl').innerHTML = '<tr><td class="empty">Nothing to categorize. Manual rows (My Relatives, Travels, Sakani, …) will appear here.</td></tr>'; return; }
   $('ctbl').innerHTML = '<tr><th></th><th>Row</th><th>Date</th><th>Details</th><th class="n">Amount</th><th>Category</th><th>Sub-category</th><th>Extras</th></tr>' + list.slice(0, 300).map(r => {
     const p = pend[r.r] || {cat: r.cat, sub: r.sub};
@@ -1282,13 +1338,12 @@ function setPend(rn, k, v) {
 
 /* ---------- events ---------- */
 function showTab(t) {
-  ['records', 'accounts', 'catview', 'cattot', 'cats', 'add'].forEach(id => $(id).hidden = id !== t);
+  ['records', 'accounts', 'catview', 'cattot', 'cats', 'alerts', 'add'].forEach(id => $(id).hidden = id !== t);
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  renderLazy(t);
+  renderLazy(t); if (t === 'alerts') renderAlerts();
 }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t) showTab(b.dataset.t); };
 $('status').onclick = () => showTab('cats');
-$('creditStatus').onclick = () => showTab('accounts');
 $('reload').onclick = () => load(true);
 $('tbl').onclick = e => {
   const b = e.target.closest('button[data-edit],button[data-del]');
@@ -1482,13 +1537,12 @@ function parseSms(raw, now) {
   if (r.type === 'Other' && !r.withdrawn) notes.push('Account not recognised. Choose "Withdrawn".');
   if ((r.type === 'Incomes' || r.operationType === 'Between Acounts') && !r.deposited) notes.push('Account not recognised. Choose "Deposited".');
 
-  /* ---- fee (your sheet records amount + fee) ---- */
+  /* ---- fee: it has its own field, so it is not added to the amount ---- */
   var fee = null, fm = s.match(/الرسوم\s*:?\s*(?:SAR|SR)?\s*(\d+(?:\.\d+)?)/);
   if (fm) fee = parseFloat(fm[1]);
   if (r.type === 'Other') r.fees = '0';
   if (fee && [0.58, 1.15, 5.75].indexOf(fee) >= 0 && r.type === 'Other') {
     r.fees = String(fee);
-    if (amount !== null) amount = amount + fee;
   }
   if (amount !== null) r.amount = String(Math.round(amount * 100) / 100);
   else if (r.type) notes.push('Amount not found.');
@@ -1512,6 +1566,8 @@ function parseSms(raw, now) {
     done = mk(2000 + +m[1], +m[2], +m[3], +m[4], +m[5]);
   if (!done && (m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2}) (\d{1,2}):(\d{2})/)))
     done = mk(+m[1], +m[2], +m[3], +m[4], +m[5]);
+  if (!done && (m = s.match(/(?:^|[^\d-])(\d{1,2})-(\d{1,2})-(\d{2}) (\d{1,2}):(\d{2})/)))        // day-month-year with dashes (Riyad)
+    done = mk(2000 + +m[3], +m[2], +m[1], +m[4], +m[5]);
   if (!done && (m = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4}) (\d{1,2}):(\d{2})/)))
     done = mk(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1], +m[4], +m[5]);
   if (!done && (m = s.match(/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2})/))) {
@@ -1604,9 +1660,11 @@ function aeApplySms(r) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) $('aeDate').value = r.date;
   if (r.h !== '' && r.m !== '') { $('aeH').value = String(r.h); $('aeM').value = String(r.m); }
   if (r.details) pick('aeDet', r.details); else if (r.type !== 'Other') $('aeDet').value = '';
+  $('aeDetTag').textContent = r.detLearned ? '· learned' : ''; aePicks('aeDetPicks', r.picks || [], $('aeDet').value);
+  aeCatTouched = false; aeSuggest();
   aeRefresh();
   st.style.color = notes ? 'var(--warn)' : 'var(--pos)';
-  st.textContent = 'Form filled from the SMS. Check the values, then submit.' + (notes ? ' ' + notes : '');
+  st.textContent = 'Form filled from the SMS. Check the values, then submit.' + (r.said && r.said.length ? ' Learned from your entries: ' + r.said.join(', ') + '.' : '') + (notes ? ' ' + notes : '');
 }
 let aeT1 = null, aeT2 = null, aeEdit = null;   // aeEdit = {row, ts} while an existing entry is being edited
 function aeOnSms(delay) {
@@ -1614,7 +1672,7 @@ function aeOnSms(delay) {
   aeT1 = setTimeout(() => {
     const t = $('aeSms').value.trim();
     if (!t) { $('aeSmsStatus').textContent = ''; return; }
-    aeApplySms(parseSms(t, new Date()));
+    aeCatTouched = false; aeApplySms(aeLearned(parseSms(t, new Date())));
   }, delay);
 }
 function aeOnCbSms(delay) {
@@ -1647,7 +1705,8 @@ $('aePasteCb').onclick = () => aePaste('aeCbSms', aeOnCbSms);
 function aeReset() {
   aeEdit = null; aeEditUi();
   $('aeSms').value = ''; $('aeSmsStatus').textContent = ''; $('aeErr').textContent = '';
-  aeDefaults(); aeRefresh();
+  aeCatTouched = false; aeOk = false; $('aeDetTag').textContent = ''; $('aeDetPicks').innerHTML = ''; aeWarnShow([]);
+  aeDefaults(); aeRefresh(); aeSuggest();
 }
 $('aeSave').onclick = () => {
   const s = aeState(), errs = [];
@@ -1687,6 +1746,10 @@ $('aeSave').onclick = () => {
     cbAmount: !s.cb ? '' : String(s.t === 'Refund' ? (-Math.abs(parseFloat($('aeCbAmt').value)) || 0) : parseFloat($('aeCbAmt').value)),   // a Refund takes the cash back back: always negative
     cbSms: s.cb ? $('aeCbSms').value.trim() : ''
   };
+  const wantsCat = aeNeedsCat() && $('aeCat').value;
+  d.category = wantsCat ? $('aeCat').value : ''; d.sub = wantsCat ? ($('aeSub').value === NEWSUB ? $('aeSubNew').value : $('aeSub').value).trim() : '';
+  if (!aeOk) { const probs = aeCheck(d); aeWarnShow(probs); if (probs.length) return; }
+  $('aeWarn').classList.add('hide');
   $('aeSave').disabled = true; $('aeMsg').style.color = 'var(--mute)'; $('aeMsg').textContent = 'Saving…';
   if (aeEdit) {
     const target = rows.find(x => x.r === aeEdit.row), n = aeEdit.row;
@@ -1697,7 +1760,7 @@ $('aeSave').onclick = () => {
           h: +d.h, m: +d.m, ex: d.extras, det: d.details, fee: +d.fees || 0, amt2: +d.cbAmount || 0, cbp: +d.cbAmount || 0, sms: d.sms, sms2: d.cbSms});
         target.op2 = normOp(target);
         rows.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.h - b.h || a.m - b.m || a.ts.localeCompare(b.ts));
-        linkCb(); refreshAccFilter(); renderAll();
+        LN = null; linkCb(); refreshAccFilter(); renderAll(); aeAfterSave();
       }
       aeReset(); $('aeMsg').textContent = ''; showTab('records'); setSync('Row ' + n + ' updated. Syncing…'); load(true);
       $('aeSave').disabled = false;
@@ -1710,10 +1773,11 @@ $('aeSave').onclick = () => {
   google.script.run.withSuccessHandler(res => {
     const r = {r: res.row, ts: res.ts, wd: d.withdrawn, dep: d.deposited, op: res.op, amt: +d.amount,
       date: d.date, h: +d.h, m: +d.m, ex: d.extras, det: d.details, fee: +d.fees || 0,
-      amt2: +d.cbAmount || 0, cbp: +d.cbAmount || 0, sms: d.sms, url: '', cat: '', sub: ''};
+      amt2: +d.cbAmount || 0, cbp: +d.cbAmount || 0, sms: d.sms, sms2: d.cbSms, o1: d.other1, o2: d.other2, cat: d.category, sub: d.sub};
     r.op2 = normOp(r); r.addedAt = Date.now(); rows.push(r); localAdds.push(r);
     rows.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.h - b.h || a.m - b.m || a.ts.localeCompare(b.ts));
-    if (dataReady) { linkCb(); refreshAccFilter(); renderAll(); }     // while the ledger is still loading the entry is kept aside and merged when it arrives
+    if (d.category && d.sub) { const l = cfg.subs[d.category] = cfg.subs[d.category] || []; if (!l.includes(d.sub)) { l.push(d.sub); google.script.run.dashSaveCfg(JSON.stringify(cfg)); } }
+    LN = null; if (dataReady) { linkCb(); refreshAccFilter(); renderAll(); aeAfterSave(); }     // while the ledger is still loading the entry is kept aside and merged when it arrives
     aeReset();
     $('aeSave').disabled = false;
     $('aeMsg').style.color = 'var(--pos)'; $('aeMsg').textContent = 'Saved to the sheet as row ' + res.row + '.' + (dataReady ? '' : ' It will show in the lists when the ledger has loaded.');
@@ -1725,7 +1789,7 @@ $('aeSave').onclick = () => {
 
 /* ---------- Edit / delete an entry from the Records table ---------- */
 function aeEditUi() {
-  $('aeEditBar').classList.toggle('hide', !aeEdit);
+  $('aeEditBar').classList.toggle('hide', !aeEdit); $('ovBox').classList.toggle('hide', !!aeEdit);
   if (aeEdit) $('aeEditText').textContent = 'Editing row ' + aeEdit.row + '. Change what you need, then press Save changes.';
   $('aeSave').textContent = aeEdit ? 'Save changes' : 'Submit entry';
 }
@@ -1772,6 +1836,428 @@ function deleteEntry(r) {
     setSync(''); $('err').style.display = 'block'; $('err').textContent = 'Delete failed: ' + (e && e.message || e);
   }).dashDeleteEntry(r.r, r.ts);
 }
+
+/* ---------- Learning and checks (pure functions over the saved entries, no DOM) ---------- */
+const LEARN_MIN = 3;                              // a value is used by itself after the same choice was saved 3 times
+const cleanSms = s => String(s || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/["“”]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g, ' ').trim();
+function smsParty(raw) {                          // the shop or person named in a bank message
+  const m = String(raw || '').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').match(/(?:لدى\s*:?|من\s*:?|To\s*:|إلى\s*:|الى\s*:|At\s*:|from\s*:?)\s*([^\n\d*]{3,30})/i);
+  return m ? m[1].replace(/\s+(إئتمانية|ائتمانية|في).*$/, '').replace(/\s+/g, ' ').trim().toLowerCase() : '';
+}
+const smsNums = raw => [...new Set((cleanSms(raw).match(/[xX*]+\d{4}|\d{4}\*+/g) || []))].sort().join(',');
+const smsCache = new Map();
+function readSms(raw, ref) {                      // parseSms with a memory; ref = when the message was saved (for messages without a year)
+  const k = (ref || '') + '|' + raw; let p = smsCache.get(k);
+  if (!p) { p = parseSms(raw, ref ? new Date(ref.replace(' ', 'T')) : new Date()); smsCache.set(k, p); }
+  return p;
+}
+const rowType = r => r.op2 === 'Between Acounts' || r.op2 === 'Expenses' ? 'Other' : r.op === 'Refund' ? 'Refund' : 'Incomes';
+const isDaily = r => AUTO.includes(r.det);
+const words = t => [...new Set(String(t || '').toLowerCase().match(/[a-z\u0600-\u06ff]{3,}/g) || [])];
+const inOut = r => r.op2 === 'Between Acounts' ? 'B' : rowType(r) === 'Other' ? 'O' : 'I';
+const bump = (o, k, v) => { const m = o.get(k) || o.set(k, new Map()).get(k); m.set(v, (m.get(v) || 0) + 1); };
+const topOf = m => { let k = '', n = 0, t = 0; if (m) m.forEach((v, x) => { t += v; if (v > n) { n = v; k = x; } }); return {k: k, n: n, t: t}; };
+const SEP = '\u0001';
+const fixKeys = (p, sms) => { const b = [p.type, p.operationType, p.withdrawn, p.deposited].join('/'), a = smsParty(sms), n = smsNums(sms); return [a && 'p|' + b + '|' + a, n && 'n|' + b + '|' + n].filter(Boolean); };
+function buildLearn(list) {                       // everything is learned from the entries as they were finally saved
+  const L = {det: new Map(), fix: new Map(), cat: new Map(), trips: []};
+  list.forEach(r => learnRow(L, r));
+  L.trips.sort((a, b) => a.d.localeCompare(b.d));
+  return L;
+}
+function learnRow(L, r) {
+  if (r.sms && r.sms.length > 15) {
+    const p = readSms(r.sms, r.ts), a = smsParty(r.sms);
+    if (a && r.op2 === 'Expenses' && r.det) bump(L.det, a, r.det);
+    const fin = [rowType(r), r.op2 === 'Between Acounts' || r.op2 === 'Expenses' ? r.op2 : '', r.wd, r.dep].join(SEP);
+    fixKeys(p, r.sms).forEach(k => bump(L.fix, k, fin));
+  }
+  if (r.cat && r.cat !== 'UnSorted' && !isDaily(r) && r.op2 !== 'Between Acounts') {
+    const v = r.cat + SEP + r.sub, b = inOut(r) + '|' + r.det;
+    if (r.cat === 'Travels') L.trips.push({d: r.date, s: r.sub});
+    bump(L.cat, b, v);
+    const a = smsParty(r.sms); if (a) bump(L.cat, b + '|p|' + a, v);
+    words(r.ex).forEach(w => bump(L.cat, b + '|w|' + w, v));
+  }
+}
+function learnedFix(L, sms, p, off) {             // corrections of type / operation / accounts that were saved again and again
+  for (const k of fixKeys(p, sms)) {
+    if (off && off.includes(k)) continue;
+    const t = topOf(L.fix.get(k)); if (t.n < LEARN_MIN || t.n / t.t < 0.8) continue;
+    const f = t.k.split(SEP); return {type: f[0], op: f[1], wd: f[2], dep: f[3], key: k};
+  }
+  return null;
+}
+function learnedDetails(L, sms, off) {            // {use: value or '', picks: [values to offer]}
+  const a = smsParty(sms), m = a && !(off && off.includes('d|' + a)) ? L.det.get(a) : null; if (!m) return {use: '', picks: [], party: a};
+  const t = topOf(m), all = [...m].sort((x, y) => y[1] - x[1]).map(x => x[0]);
+  return {use: t.n >= LEARN_MIN ? t.k : '', picks: all.slice(0, 3), party: a};
+}
+function tripNear(L, date) {                      // travels are single trips: the closest one in time, never an old one
+  let best = null, gap = 46;
+  L.trips.forEach(t => { const g = Math.abs(Date.parse(date) - Date.parse(t.d)) / 86400000; if (g < gap || (g === gap && best)) { gap = g; best = t.s; } });
+  return best;
+}
+function suggestCat(L, e) {                       // e = {inout, det, party, ex, date} -> [{cat, sub, n, share}] best first
+  const b = e.inout + '|' + e.det, sc = new Map(), sup = new Map();
+  const add = (m, w, need) => { if (!m) return; let t = 0; m.forEach(v => t += v); m.forEach((v, k) => { sc.set(k, (sc.get(k) || 0) + w * v / t * Math.min(t, 5) / 5); sup.set(k, Math.max(sup.get(k) || 0, v)); }); };
+  if (e.party) add(L.cat.get(b + '|p|' + e.party), 4);
+  words(e.ex).forEach(w => add(L.cat.get(b + '|w|' + w), 3));
+  add(L.cat.get(b), 1);
+  let tot = 0; sc.forEach(v => tot += v);
+  let out = [...sc].map(([k, v]) => { const x = k.split(SEP); return {cat: x[0], sub: x[1] || '', n: sup.get(k), share: v / tot}; }).sort((x, y) => y.share - x.share);
+  if (out.length && out[0].cat === 'Travels') {
+    const s = tripNear(L, e.date), n = out[0].n, share = out.filter(x => x.cat === 'Travels').reduce((q, x) => q + x.share, 0);
+    out = [{cat: 'Travels', sub: s || '', n: n, share: share}].concat(out.filter(x => x.cat !== 'Travels'));
+  }
+  return out;
+}
+
+/* Checks. Each problem = {k: stable key, t: kind, msg, rows: [entries concerned]} */
+const rowId = r => [r.date, r.h, r.m, r.amt, r.wd, r.dep].join('|');
+const sar = n => money(n) + ' SAR';
+const brief = r => sar(r.amt) + ', ' + ([r.wd, r.dep].filter(Boolean).join(' → ') || 'no account') + ', ' + dmy(r.date || '');
+const CB_RATE_MAX = 0.12;
+function checkOne(r, ctx) {                       // ctx.bySms / ctx.byKey hold all entries (r included or not)
+  const out = [], add = (t, msg, rows) => out.push({k: t + '|' + (rows || [r]).map(rowId).sort().join('~'), t: t, msg: msg, rows: rows || [r]});
+  const ty = rowType(r), cash = isCbDet(r.det);
+  if (r.op2 === 'Expenses' && !r.wd) add('wrong', cash ? 'A cash back is saved as an expense: ' + brief(r) : 'An expense without a "Withdrawn from" account: ' + brief(r));
+  else if (r.op2 === 'Expenses' && r.dep) add('wrong', 'An expense that also has a "Deposited into" account: ' + brief(r));
+  if (r.op2 === 'Incomes' && !r.dep) add('wrong', 'Money received without a "Deposited into" account: ' + brief(r));
+  if (r.op2 === 'Between Acounts' && (!r.wd || !r.dep || r.wd === r.dep)) add('wrong', 'A transfer needs two different accounts: ' + brief(r));
+  if (r.op2 !== 'Expenses' && r.op2 !== 'Between Acounts' && r.fee) add('wrong', 'Money received with a bank fee: ' + brief(r));
+  if (!r.date) add('wrong', 'The date is missing: ' + brief(r)); else if (r.date > ctx.tomorrow) add('wrong', 'The date is in the future: ' + brief(r));
+  if (!cash && cbp(r) && Math.abs(cbp(r)) > r.amt * CB_RATE_MAX + 0.05) add('wrong', 'The cash back (' + sar(cbp(r)) + ') is above 12% of the amount: ' + brief(r));
+  const s = cleanSms(r.sms), same = s.length > 25 ? (ctx.bySms.get(s) || []).filter(x => x !== r && x !== ctx.skip) : [];
+  const twins = new Set(same.filter(x => x.amt === r.amt && x.wd === r.wd && x.dep === r.dep));
+  (ctx.byKey.get(rowId(r)) || []).forEach(x => { if (x !== r && x !== ctx.skip && (r.h || r.m) && (!s || !cleanSms(x.sms) || cleanSms(x.sms) === s)) twins.add(x); });
+  if (twins.size) add('double', 'Possible duplicate: ' + brief(r), [r, ...twins]);
+  else if (s.length > 25) {
+    const p = readSms(r.sms, r.ts), want = +p.amount, parts = [r, ...same];
+    const extra = (s.match(/رسوم العمليات الدولية\s*([\d.]+)/) || [])[1] || 0;                     // foreign-transaction fee: may be inside the amount
+    const fits = (list, w) => { const out = list.reduce((q, x) => q + (x.dep && !x.wd ? -1 : 1) * x.amt, 0), fee = list.reduce((q, x) => q + (x.fee || 0), 0), d = w - Math.abs(out); return Math.abs(d) < 0.011 || Math.abs(d + +extra) < 0.011 || (fee > 0 && d > 0 && d <= fee + 0.011); };
+    if (want && !/PEND|UBE?R/i.test(s) && !(p.notes || []).some(n => /USD/.test(n))) {              // a held taxi fare and a converted price are only estimates
+      const accs = [...new Set(parts.map(x => x.wd || x.dep))];                                     // the parts paid from one account must add up (extra cash beside it is fine)
+      if (!same.length) { if (!fits(parts, want)) add('sms', 'The SMS says ' + sar(want) + ' but the entry says ' + brief(r)); }
+      else if (!fits(parts, want) && !accs.some(a => fits(parts.filter(x => (x.wd || x.dep) === a), want))) add('sms', 'One SMS of ' + sar(want) + ' has ' + parts.length + ' entries that do not add up to it: ' + brief(r), parts);
+    }
+    if (p.date && r.date) { const days = Math.abs(Date.parse(p.date) - Date.parse(r.date)) / 86400000; if (days > 1 && Math.abs(days - 365) > 2) add('sms', 'The SMS is dated ' + dmy(p.date) + ' but the entry says ' + brief(r)); }
+  }
+  return out;
+}
+function checkCtx(list, skip) {
+  const c = {bySms: new Map(), byKey: new Map(), skip: skip, tomorrow: addDays(new Date().toISOString().slice(0, 10), 1)};
+  const push = (m, k, r) => { const l = m.get(k); if (l) l.push(r); else m.set(k, [r]); };
+  list.forEach(r => { const s = cleanSms(r.sms); if (s.length > 25) push(c.bySms, s, r); push(c.byKey, rowId(r), r); });
+  return c;
+}
+const BANK_LEFT = /المتبقي\s*:?\s*(?:SAR\s*)?([\d,]+(?:\.\d+)?)/;
+function bankGap(list) {                          // Ahli Credit2: remaining limit printed in the SMS against the calculated credit
+  const acc = 'Ahli Credit2', lim = CREDIT_BONUS[acc]; let bal = +cfg.opening[acc] || 0; const pts = [];
+  list.forEach(r => {
+    if (r.dep === acc) bal += r.amt;
+    if (r.wd === acc) bal -= r.amt + r.fee;
+    bal += cbp(r);
+    if (r.wd !== acc && r.dep !== acc) return;
+    const m = cleanSms(r.sms).match(BANK_LEFT); if (!m) return;
+    const g = Math.round((+m[1].replace(/,/g, '') - bal - lim) * 100) / 100, t = r.date + ' ' + r.h + ':' + r.m;
+    if (pts.length && pts[pts.length - 1].t === t) pts[pts.length - 1] = {t: t, g: g, r: r}; else pts.push({t: t, g: g, r: r});    // purchase + its cash back = one point
+  });
+  if (pts.length < 2) return null;
+  const last = pts[pts.length - 1].g; if (Math.abs(last) < 0.02 || Math.abs(pts[pts.length - 2].g - last) > 0.02) return null;     // only when the next message still disagrees
+  let i = pts.length - 1; while (i > 0 && Math.abs(pts[i - 1].g - last) <= 0.02) i--;
+  const r = pts[i].r, a = Math.abs(last);
+  return {k: 'bank|' + rowId(r) + '|' + last, t: 'bank', msg: 'Ahli Credit2: the bank shows ' + sar(a) + (last > 0 ? ' more' : ' less') + ' than the app, starting at ' + brief(r), rows: [r]};
+}
+function checkAll(list) {
+  const ctx = checkCtx(list), seen = new Set(), out = [];
+  list.forEach(r => checkOne(r, ctx).forEach(p => { if (!seen.has(p.k)) { seen.add(p.k); out.push(p); } }));
+  const b = bankGap(list); if (b) out.push(b);
+  return out.reverse();                           // newest first
+}
+
+/* ---------- Learning: index of the saved entries, rebuilt when they change ---------- */
+let LN = null, SCAN = null;
+const learn = () => LN || (LN = buildLearn(rows));
+const learnOff = () => cfg.learnOff || [];
+const realCats = () => labelCats().filter(c => c !== 'UnSorted');
+
+/* ---------- First screen: average of the last 12 salary periods beside this one ---------- */
+const SHARED_CAT = '2nd Car', DEBT_CAT = 'Debts', LOAN_DET = 'Loan installment';
+function periodAt(back) {                         // 0 = the current salary period, 1 = the one before ...
+  const n = new Date(), today = n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate());
+  let y = n.getFullYear(), m = n.getMonth() - (today < salaryStart(y, m0(n)) ? 1 : 0) - back;
+  while (m < 0) { m += 12; y -= 1; }
+  const ny = m === 11 ? y + 1 : y, nm = (m + 1) % 12;
+  return {key: y + '-' + pad2(m + 1), start: salaryStart(y, m), end: addDays(salaryStart(ny, nm), -1), today: today};
+}
+const m0 = d => d.getMonth();
+function sumPeriod(p) {                           // spending rules agreed: transfers out, refunds reduce, fees count, loan and debts apart
+  const o = {daily: {}, special: {}, fees: 0, loan: 0, paid: 0, got: 0, inc: 0, carCost: {}, carIn: {}}, add = (m, k, v) => { m[k] = (m[k] || 0) + v; };
+  rows.forEach(r => {
+    if (!r.date || r.date < p.start || r.date > p.end) return;
+    if (r.det === LOAN_DET) { if (r.op2 === 'Expenses') o.loan += r.amt + r.fee; return; }
+    o.fees += r.fee;
+    if (r.op2 === 'Between Acounts') return;
+    const ref = r.op === 'Refund', out = r.op2 === 'Expenses';
+    if (r.cat === DEBT_CAT) { if (out) o.paid += r.amt; else o.got += r.amt; return; }
+    if (r.cat === SHARED_CAT) { if (out || ref) add(o.carCost, r.sub || '(no sub-category)', out ? r.amt : -r.amt); else add(o.carIn, r.ex.trim() || 'others', r.amt); }
+    if (!out && !ref) { if (r.cat === SHARED_CAT) add(o.special, SHARED_CAT, -r.amt); else if (!isCbDet(r.det)) o.inc += r.amt; return; }
+    const v = out ? r.amt : -r.amt;
+    if (isDaily(r)) add(o.daily, r.det, v); else add(o.special, r.cat || 'Uncategorized', v);
+  });
+  if (o.fees) o.special['Bank fees'] = o.fees;
+  const tot = m => Object.values(m).reduce((s, v) => s + v, 0);
+  o.d = tot(o.daily); o.s = tot(o.special); o.t = o.d + o.s;
+  return o;
+}
+const ovOpen = new Set(); try { JSON.parse(localStorage.getItem('mb_ov') || '[]').forEach(k => ovOpen.add(k)); } catch (e) { /* ignore */ }
+function renderOv() {
+  const box = $('ovBox'); if (!dataReady) { box.innerHTML = '<div class="ovhead"><b>Loading your spending…</b></div>'; return; }
+  const p = periodAt(0), first = rows.reduce((m, r) => r.date && r.date < m ? r.date : m, '9999'), past = [];
+  for (let i = 1; i <= 12; i++) { const q = periodAt(i); if (q.start >= first) past.push(sumPeriod(q)); }
+  const n = past.length, now = sumPeriod(p), avg = f => n ? past.reduce((s, o) => s + (f(o) || 0), 0) / n : null;
+  const num = v => v === null ? '—' : Math.round(v).toLocaleString('en').replace(/^-0$/, '0'), pct = (a, b) => b > 0 ? Math.round(100 * a / b) + '%' : '—';
+  const row = (cls, label, a, c, attr, tip) => '<tr class="' + cls + '"' + (attr || '') + (tip ? ' title="' + esc(tip) + '"' : '') + '><td>' + label + '</td><td class="n">' + a + '</td><td class="n">' + c + '</td></tr>';
+  const line = (cls, label, f, attr) => row(cls, label, num(avg(f)), num(f(now)), attr, 'Average ' + money(avg(f) || 0) + ' · this period ' + money(f(now)));
+  const caret = k => '<span class="caret">' + (ovOpen.has(k) ? '▾' : '▸') + '</span>', fold = k => ' data-fold="' + k + '" tabindex="0" role="button" aria-expanded="' + ovOpen.has(k) + '"';
+  const keys = f => [...new Set([].concat(...past.map(o => Object.keys(f(o))), Object.keys(f(now))))].map(k => [k, avg(o => f(o)[k]) || 0]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const go = q => ' data-go="' + esc(JSON.stringify(q)) + '" tabindex="0" role="button"';
+  let h = line('ovmain', caret('d') + 'Daily items', o => o.d, fold('d'));
+  if (ovOpen.has('d')) h += keys(o => o.daily).map(k => line('ovsub', esc(k), o => o.daily[k] || 0, go({det: k}))).join('');
+  h += line('ovmain', caret('s') + 'Special spending', o => o.s, fold('s'));
+  if (ovOpen.has('s')) h += keys(o => o.special).map(k => {
+    if (k === 'Bank fees') return line('ovsub', 'Bank fees', o => o.special[k] || 0);
+    if (k !== SHARED_CAT) return line('ovsub', esc(k), o => o.special[k] || 0, go(k === 'Uncategorized' ? {tab: 'cats'} : {cat: k}));
+    let c = line('ovsub', caret('car') + esc(k) + ' <small>(your share)</small>', o => o.special[k] || 0, fold('car'));
+    if (ovOpen.has('car')) {
+      const tot = m => Object.values(m).reduce((s, v) => s + v, 0);
+      c += keys(o => o.carCost).map(s => line('ovdeep', esc(s), o => o.carCost[s] || 0, go({cat: k, sub: s}))).join('') + line('ovdeep ovsum', 'Full cost, whoever pays', o => tot(o.carCost)) +
+        keys(o => o.carIn).map(w => line('ovdeep', 'Paid by ' + esc(w), o => o.carIn[w] || 0)).join('') + line('ovdeep ovsum', 'Paid by you', o => tot(o.carCost) - tot(o.carIn));
+    }
+    return c;
+  }).join('');
+  h += line('ovtotal', 'Total spending', o => o.t);
+  h += row('ovpct', 'Total as % of income', n ? pct(avg(o => o.t), avg(o => o.inc)) : '—', pct(now.t, now.inc), '', 'Income: average ' + money(avg(o => o.inc) || 0) + ' · this period ' + money(now.inc));
+  h += row('ovpct', 'With the loan installment', n ? pct(avg(o => o.t + o.loan), avg(o => o.inc)) : '—', pct(now.t + now.loan, now.inc));
+  h += '<tr class="ovsep"><td colspan="3">Not in the total</td></tr>' + line('ovmain light', 'Loan installment', o => o.loan, go({det: LOAN_DET}));
+  h += row('ovmain light', caret('b') + 'Debts <small>(paid out / received)</small>', num(avg(o => o.paid)) + ' / ' + num(avg(o => o.got)), num(now.paid) + ' / ' + num(now.got), fold('b'));
+  if (ovOpen.has('b')) {
+    const who = {}; rows.forEach(r => { if (r.cat === DEBT_CAT && r.op2 !== 'Between Acounts') who[r.sub || '(no name)'] = (who[r.sub || '(no name)'] || 0) + (r.op2 === 'Expenses' ? r.amt : -r.amt); });
+    h += '<tr class="ovsub ovnote"><td colspan="3">Balance per person, all your records</td></tr>' + Object.keys(who).filter(k => Math.abs(who[k]) >= 0.005).sort((a, b) => Math.abs(who[b]) - Math.abs(who[a])).map(k => '<tr class="ovsub"' + go({cat: DEBT_CAT, sub: k, all: 1}) + '><td>' + esc(k) + '</td><td class="n" colspan="2">' + (who[k] > 0 ? 'you paid ' : 'you received ') + money(Math.abs(who[k])) + ' more</td></tr>').join('');
+  }
+  const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
+  box.innerHTML = '<div class="ovhead"><b>This period</b><span>' + dmy(p.start) + ' → ' + dmy(p.end) + ' · day ' + days(p.start, p.today) + ' of ' + days(p.start, p.end) + '</span></div>' +
+    '<table class="ov"><tr><th>SAR</th><th class="n">Average' + (n ? '<br><small>' + n + ' period' + (n === 1 ? '' : 's') + '</small>' : '') + '</th><th class="n">This<br><small>period</small></th></tr>' + h + '</table>';
+}
+function ovClick(tr) {
+  if (!tr) return;
+  if (tr.dataset.fold) { const k = tr.dataset.fold; ovOpen.has(k) ? ovOpen.delete(k) : ovOpen.add(k); try { localStorage.setItem('mb_ov', JSON.stringify([...ovOpen])); } catch (e) { /* ignore */ } renderOv(); return; }
+  if (!tr.dataset.go) return;
+  const q = JSON.parse(tr.dataset.go); if (q.tab) { showTab(q.tab); return; }
+  if (activeFy !== 'all') { $('fySel').value = 'all'; setFy('all'); }
+  clearRecordFilters();
+  if (q.det) $('fDet').value = q.det;
+  if (q.cat) chipC.add(q.cat); if (q.sub) chipS.add(q.sub);
+  if (q.cat && q.sub) { chipMode = 'all'; syncChipMode(); }
+  if (!q.all) $('fSal').value = periodAt(0).key;
+  refreshLabelChips(); renderRecords(); showTab('records');
+}
+$('ovBox').onclick = e => ovClick(e.target.closest('tr[data-fold],tr[data-go]'));
+$('ovBox').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr')) { e.preventDefault(); ovClick(e.target); } };
+
+/* ---------- Alerts: list, pass, history, recheck ---------- */
+let ALERTS = [], alView = 'open', alOpen = '', alAgain = new Set(), creditDiff = 0, alMsg = '';
+const AL_KIND = {double: 'Duplicate', sms: 'Differs from the SMS', wrong: 'Contradiction', bank: 'Bank balance'};
+const stamp = () => { const n = new Date(); return n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate()) + ' ' + pad2(n.getHours()) + ':' + pad2(n.getMinutes()); };
+const alDate = s => s ? dmy(s.slice(0, 10)) + s.slice(10) : '';
+const scan = () => SCAN || (SCAN = checkAll(rows));
+function putAlerts(list) {                        // updates the log here and in the sheet
+  if (!list.length) return;
+  list.forEach(a => { const i = ALERTS.findIndex(x => x.k === a.k); if (i < 0) ALERTS.push(a); else ALERTS[i] = a; });
+  google.script.run.withFailureHandler(e => { alMsg = 'Not saved to the sheet: ' + (/Unknown function/.test(e && e.message) ? 'paste the new Code.gs and deploy a new version.' : (e && e.message || e)); renderAlerts(); })
+    .withSuccessHandler(() => {}).dashSaveAlerts(list);
+  renderAlertBtn(); renderAlerts();
+}
+const toAlert = (p, st) => { const old = ALERTS.find(x => x.k === p.k); return {k: p.k, t: p.t, msg: p.msg, st: st, at: old ? old.at : stamp(), end: st === 'open' ? '' : stamp()}; };
+function settleAlerts() {                         // an open alert whose problem is gone becomes "solved" by itself
+  const live = new Set(scan().map(p => p.k)), done = ALERTS.filter(a => a.st === 'open' && !live.has(a.k));
+  if (done.length) putAlerts(done.map(a => Object.assign({}, a, {st: 'solved', end: stamp()})));
+}
+function recheckAll() {
+  SCAN = null; const found = scan(), st = {}; ALERTS.forEach(a => st[a.k] = a.st);
+  alAgain = new Set(found.filter(p => st[p.k] === 'passed').map(p => p.k));
+  const fresh = found.filter(p => st[p.k] !== 'open' && st[p.k] !== 'passed');
+  alMsg = rows.length + ' entries checked: ' + (found.length ? found.length + ' to look at' + (alAgain.size ? ', ' + alAgain.size + ' of them passed before' : '') : 'nothing wrong found') + '.';
+  alView = 'open'; putAlerts(fresh.map(p => toAlert(p, 'open'))); settleAlerts(); renderAlertBtn(); renderAlerts();
+}
+function renderAlertBtn() {
+  const n = ALERTS.filter(a => a.st === 'open').length, b = $('creditStatus'), bad = n > 0 || creditDiff !== 0;
+  b.hidden = false; b.className = bad ? 'bad' : 'ok';
+  b.innerHTML = (bad ? ICON.warn : ICON.equal) + (n ? '<span class="pcount">' + n + '</span>' : '');
+  b.title = n ? n + ' alert(s) to review' : bad ? 'Account credit differs from the operations by ' + money(creditDiff) : 'No alerts. Account credit matches the operations';
+  $('alTabN').textContent = n ? ' (' + n + ')' : '';
+}
+function entryCard(r) {
+  return '<div class="encard"><div><b>Row ' + r.r + '</b> · ' + dmy(r.date || '') + ' ' + r.h + ':' + pad2(r.m) + '</div><div class="enamt">' + sar(r.amt) + (r.fee ? ' + fee ' + money(r.fee) : '') + (cbp(r) ? ' · cash back ' + money(cbp(r)) : '') + '</div>' +
+    '<div>' + esc(r.op === 'Refund' ? 'Refund' : r.op2) + ' · ' + esc([r.wd, r.dep].filter(Boolean).join(' → ') || 'no account') + '</div><div>' + esc([r.det, r.cat, r.sub].filter(Boolean).join(' / ')) + (r.ex ? ' · ' + esc(r.ex) : '') + '</div>' +
+    (r.sms ? '<div class="ensms" dir="auto">' + esc(r.sms) + '</div>' : '') +
+    '<div class="inline" style="margin-top:8px"><button class="rowbtn" data-edit="' + r.r + '" type="button">Edit</button><button class="rowbtn del" data-del="' + r.r + '" type="button">Delete</button></div></div>';
+}
+function renderAlerts() {
+  const open = ALERTS.filter(a => a.st === 'open'), again = ALERTS.filter(a => a.st === 'passed' && alAgain.has(a.k)), hist = ALERTS.filter(a => a.st !== 'open').sort((a, b) => b.end.localeCompare(a.end));
+  document.querySelectorAll('#alTabs button').forEach(b => { b.classList.toggle('on', b.dataset.v === alView); b.textContent = b.dataset.v === 'open' ? 'To review (' + (open.length + again.length) + ')' : 'History (' + hist.length + ')'; });
+  const note = alMsg || (creditDiff !== 0 && !open.length ? 'The account credits differ from the operations by ' + money(creditDiff) + ' SAR. Press "Recheck all" to find the entry.' : 'New and edited entries are checked by themselves. "Recheck all" goes through every entry.');
+  $('alNote').textContent = note;
+  if ($('alerts').hidden) return;
+  const live = {}; if (dataReady) scan().forEach(p => live[p.k] = p);
+  const list = alView === 'open' ? open.concat(again) : hist.slice(0, 300);
+  $('alList').innerHTML = list.length ? list.map(a => {
+    const on = alOpen === a.k, p = live[a.k], tag = a.st === 'passed' ? (alView === 'open' ? 'passed before' : 'Passed') : a.st === 'solved' ? 'Solved' : '';
+    return '<div class="alcard' + (on ? ' on' : '') + '" data-k="' + esc(a.k) + '"><button type="button" class="alhead" data-toggle="1" aria-expanded="' + on + '"><span class="tag">' + esc(AL_KIND[a.t] || a.t) + '</span>' + (tag ? ' <span class="tag altag">' + tag + '</span>' : '') + '<span class="almsg">' + esc(a.msg) + '</span><small>Found ' + esc(alDate(a.at)) + (a.end ? ' · ' + (a.st === 'solved' ? 'solved ' : 'passed ') + esc(alDate(a.end)) : '') + '</small></button>' +
+      '<div class="inline alact">' + (a.st === 'open' ? '<button class="btn alt" data-pass="1" type="button">Pass</button>' : a.st === 'passed' ? '<button class="btn alt" data-back="1" type="button">Bring back</button>' : '') + '</div>' +
+      (on ? '<div class="engrid">' + (p ? p.rows.map(entryCard).join('') : '<span style="color:var(--text-muted)">This problem no longer exists in the entries.</span>') + '</div>' : '') + '</div>';
+  }).join('') : '<div class="empty">' + (alView === 'open' ? 'Nothing to review.' : 'No passed or solved alerts yet.') + '</div>';
+}
+$('alTabs').onclick = e => { const b = e.target.closest('button'); if (b) { alView = b.dataset.v; alOpen = ''; renderAlerts(); } };
+$('alRecheck').onclick = () => { if (!dataReady) return; $('alNote').textContent = 'Checking…'; setTimeout(recheckAll, 30); };
+$('alList').onclick = e => {
+  const ed = e.target.closest('[data-edit],[data-del]');
+  if (ed) { const r = rows.find(x => x.r === +(ed.dataset.edit || ed.dataset.del)); if (r) { if (ed.dataset.edit) editEntry(r); else deleteEntry(r); } return; }
+  const c = e.target.closest('.alcard'); if (!c) return; const a = ALERTS.find(x => x.k === c.dataset.k); if (!a) return;
+  if (e.target.closest('[data-pass]')) { alAgain.delete(a.k); putAlerts([Object.assign({}, a, {st: 'passed', end: stamp()})]); }
+  else if (e.target.closest('[data-back]')) { alAgain.delete(a.k); putAlerts([Object.assign({}, a, {st: 'open', end: ''})]); }
+  else if (e.target.closest('[data-toggle]')) { alOpen = alOpen === a.k ? '' : a.k; renderAlerts(); }
+};
+$('creditStatus').onclick = () => showTab('alerts');
+
+/* ---------- Entry form: warnings before saving, learned values, suggested category ---------- */
+let aeOk = false, aeCatTouched = false, aeProbs = [];
+function aeWarnShow(list) {
+  aeProbs = list; $('aeWarn').classList.toggle('hide', !list.length);
+  $('aeWarnList').innerHTML = list.map(p => '<li>' + esc(p.msg) + (p.rows.length > 1 ? ' <small>(see row ' + p.rows.filter(r => r.r > 0).map(r => r.r).join(', ') + ')</small>' : '') + '</li>').join('');
+  if (list.length) $('aeWarn').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+$('aeAnyway').onclick = () => { aeOk = true; $('aeSave').onclick(); };
+$('aeBack').onclick = () => aeWarnShow([]);
+$('add').addEventListener('input', () => { aeOk = false; if (!$('aeWarn').classList.contains('hide')) aeWarnShow([]); });
+function aeCheck(d) {                             // the entry as it would be saved, checked against all the others
+  if (!dataReady) return [];
+  const own = aeEdit ? rows.find(x => x.r === aeEdit.row) : null, n = new Date();
+  const c = {r: 0, ts: aeEdit && own ? own.ts : stamp() + ':' + pad2(n.getSeconds()), wd: d.withdrawn, dep: d.deposited, op: d.type === 'Other' ? d.operationType : d.type, amt: +d.amount, date: d.date, h: +d.h, m: +d.m,
+    ex: d.extras, det: d.details, fee: +d.fees || 0, cbp: +d.cbAmount || 0, amt2: +d.cbAmount || 0, sms: d.sms};
+  c.op2 = normOp(c);
+  return checkOne(c, checkCtx(rows, own));
+}
+function aeAfterSave() {                          // logs what was accepted, and looks at the bank balance
+  const list = aeProbs.map(p => toAlert(p, 'passed')); aeProbs = []; aeWarnShow([]); aeOk = false;
+  const b = bankGap(rows); if (b && !ALERTS.some(a => a.k === b.k)) list.push(toAlert(b, 'open'));
+  putAlerts(list);
+}
+function aePicks(id, vals, cur) { $(id).innerHTML = vals.filter(v => v && v !== cur).map(v => '<button type="button" class="chip" data-v="' + esc(v) + '">' + esc(v.replace(SEP, ' / ').replace(/ \/ $/, '')) + '</button>').join(''); }
+function aeFillSub(sel) { $('aeSub').innerHTML = subOptions($('aeCat').value, sel || ''); $('aeSub').disabled = !$('aeCat').value; $('aeSubNew').classList.add('hide'); $('aeSubNew').value = ''; }
+const aeNeedsCat = () => !aeEdit && !!$('aeDet').value && !AUTO.includes($('aeDet').value) && $('aeDet').value !== 'Betweens' && !($('aeType').value === 'Other' && $('aeOp').value === 'Between Acounts');
+function aeSuggest() {
+  const need = aeNeedsCat(); ['aeCatBox', 'aeSubBox'].forEach(id => $(id).classList.toggle('hide', !need)); $('aeCatPicks').innerHTML = ''; $('aeCatTag').textContent = '';
+  if (!need) return;
+  const cur = $('aeCat').value; $('aeCat').innerHTML = '<option value="">—</option>' + opt(realCats(), cur);
+  if (!dataReady) return;
+  const s = suggestCat(learn(), {inout: $('aeType').value === 'Other' ? 'O' : 'I', det: $('aeDet').value, party: smsParty($('aeSms').value), ex: $('aeExtras').value, date: $('aeDate').value});
+  if (!aeCatTouched) {
+    const t = s[0] && s[0].n >= LEARN_MIN && s[0].share >= 0.5 ? s[0] : null;
+    $('aeCat').value = t ? t.cat : ''; aeFillSub(t ? t.sub : ''); $('aeCatTag').textContent = t ? '· suggested' : '';
+  }
+  const now = $('aeCat').value + SEP + $('aeSub').value;
+  aePicks('aeCatPicks', s.slice(0, 4).filter(x => x.cat !== 'UnSorted').map(x => x.cat + SEP + x.sub), now);
+}
+$('aeCatPicks').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const x = b.dataset.v.split(SEP); aeCatTouched = true; $('aeCat').value = x[0]; aeFillSub(x[1]); aeSuggest(); };
+$('aeCat').onchange = () => { aeCatTouched = true; aeFillSub(''); aeSuggest(); };
+$('aeSub').onchange = () => { aeCatTouched = true; const n = $('aeSub').value === NEWSUB; $('aeSubNew').classList.toggle('hide', !n); if (n) $('aeSubNew').focus(); };
+$('aeDetPicks').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; $('aeDet').value = b.dataset.v; $('aeDetPicks').innerHTML = ''; $('aeDetTag').textContent = ''; aeSuggest(); };
+$('aeDet').addEventListener('change', () => { $('aeDetTag').textContent = ''; aeSuggest(); });
+['aeType', 'aeOp', 'aeDate'].forEach(id => $(id).addEventListener('change', aeSuggest));
+$('aeExtras').addEventListener('input', debounce(aeSuggest, 300));
+function aeLearned(r) {                           // the reader's answer, corrected by what was saved before
+  if (!dataReady) return r;
+  const x = Object.assign({}, r, {notes: (r.notes || []).slice()}), sms = $('aeSms').value, f = learnedFix(learn(), sms, r, learnOff()), said = [];
+  if (f && [f.type, f.op, f.wd, f.dep].join() !== [r.type, r.operationType, r.withdrawn, r.deposited].join()) {
+    x.type = f.type; x.operationType = f.op; x.withdrawn = f.wd; x.deposited = f.dep; x.notes = x.notes.filter(n => !/not recognised|Could not recognise/.test(n)); said.push('type and accounts');
+    if (f.type === 'Other' && !x.fees) x.fees = '0';
+    if (f.op === 'Between Acounts') x.details = 'Betweens'; else if (x.details === 'Betweens') x.details = '';
+  }
+  const d = learnedDetails(learn(), sms, learnOff());
+  if (x.type === 'Other' && x.operationType === 'Expenses' && !x.details && d.use) { x.details = d.use; x.detLearned = true; said.push('Details'); }
+  x.picks = x.type === 'Other' && x.operationType === 'Expenses' ? d.picks : []; x.said = said;
+  return x;
+}
+
+/* ---------- Settings > Learned ---------- */
+function renderLearned() {
+  const off = learnOff(), out = [], L = learn();
+  L.det.forEach((m, a) => { const t = topOf(m); if (t.n >= LEARN_MIN) out.push({k: 'd|' + a, a: a, v: t.k, n: t.n}); });
+  L.fix.forEach((m, k) => { const t = topOf(m), b = k.split('|'); if (t.n < LEARN_MIN || t.n / t.t < 0.8) return; const v = t.k.split(SEP); if (v.join('/') === b[1]) return; out.push({k: k, a: (b[0] === 'n' ? 'number ' : '') + b.slice(2).join('|'), v: [v[1] || v[0], [v[2], v[3]].filter(Boolean).join(' → ')].filter(Boolean).join(', '), n: t.n}); });
+  const q = $('lnQ').value.trim().toLowerCase(), list = out.filter(x => (x.a + ' ' + x.v).toLowerCase().includes(q)).sort((a, b) => off.includes(a.k) - off.includes(b.k) || b.n - a.n);
+  $('lnTbl').innerHTML = '<tr><th>In the SMS</th><th>Filled in as</th><th class="n">Times saved</th><th></th></tr>' + (list.length ? list.slice(0, 200).map(x => '<tr' + (off.includes(x.k) ? ' style="opacity:.5"' : '') + '><td dir="auto">' + esc(x.a) + '</td><td>' + esc(x.v) + '</td><td class="n">' + x.n + '</td><td><button class="rowbtn' + (off.includes(x.k) ? '' : ' del') + '" type="button" data-k="' + esc(x.k) + '">' + (off.includes(x.k) ? 'Use again' : 'Forget') + '</button></td></tr>').join('') : '<tr><td colspan="4" class="empty">Nothing learned yet.</td></tr>');
+}
+$('lnQ').oninput = debounce(renderLearned, 200);
+$('lnTbl').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, off = learnOff(); cfg.learnOff = off.includes(k) ? off.filter(x => x !== k) : off.concat(k); google.script.run.dashSaveCfg(JSON.stringify(cfg)); renderLearned(); };
+
+/* ---------- Categorize: suggestions approved in groups ---------- */
+let grps = [], grpOpen = '', grpUndo = null;
+const waitsCat = r => (!r.cat || r.cat === 'UnSorted') && !isDaily(r) && r.op2 !== 'Between Acounts' && r.det !== 'Betweens' && !/^start point/i.test(r.sms || '');
+function buildGroups() {
+  const L = learn(), g = {}, put = (k, o, r) => (g[k] = g[k] || Object.assign({k: k, rows: []}, o)).rows.push(r);
+  let last = '', trip = '';
+  rows.filter(r => inScope(r) && waitsCat(r)).forEach(r => {
+    if (r.det === 'Travels') {                    // trips go by date: entries close in time are one trip
+      if (!last || Date.parse(r.date) - Date.parse(last) > 3 * 86400000) trip = r.date; last = r.date;
+      put('trip|' + trip, {cat: 'Travels', sub: '', lv: 1}, r); return;
+    }
+    const s = suggestCat(L, {inout: inOut(r), det: r.det, party: smsParty(r.sms), ex: r.ex, date: r.date}).filter(x => x.cat !== 'Travels')[0];
+    const lv = !s ? 3 : s.n >= LEARN_MIN && s.share >= 0.6 ? 0 : 2;
+    put(lv + '|' + (s ? s.cat + '|' + s.sub : ''), {cat: s ? s.cat : '', sub: s ? s.sub : '', lv: lv}, r);
+  });
+  grps = Object.values(g).sort((a, b) => a.lv - b.lv || b.rows.length - a.rows.length);
+}
+function renderGroups() {
+  buildGroups(); const n = grps.reduce((s, x) => s + x.rows.length, 0), LV = ['clear', 'trip: give it a name', 'please check', 'no suggestion'];
+  $('grpHead').textContent = n ? n + ' entries without a real category, in ' + grps.length + ' groups' : 'Every entry that needs a category has one.';
+  $('grpUndo').classList.toggle('hide', !grpUndo);
+  $('grpList').innerHTML = grps.map(x => {
+    const on = grpOpen === x.k, a = x.rows[0].date, b = x.rows[x.rows.length - 1].date, name = x.cat === 'Travels' && x.lv === 1 ? 'Trip ' + dmy(a) + (a === b ? '' : ' → ' + dmy(b)) : x.cat ? x.cat + (x.sub ? ' / ' + x.sub : '') : 'Choose a category';
+    return '<div class="alcard' + (on ? ' on' : '') + '" data-k="' + esc(x.k) + '"><button type="button" class="alhead" data-toggle="1" aria-expanded="' + on + '"><span class="tag' + (x.lv ? ' altag' : '') + '">' + LV[x.lv] + '</span><span class="almsg"><b>' + esc(name) + '</b> · ' + x.rows.length + (x.rows.length === 1 ? ' entry' : ' entries') + ' · ' + sar(x.rows.reduce((s, r) => s + r.amt, 0)) + '</span></button>' +
+      (on ? '<div class="inline" style="margin-top:10px"><label class="f">Category<select data-g="cat"><option value="">—</option>' + opt(realCats(), x.cat) + '</select></label><label class="f">Sub-category<select data-g="sub">' + subOptions(x.cat, x.sub) + '</select><input type="text" data-g="new" class="hide" placeholder="New sub-category" style="margin-top:6px"></label><button class="btn" data-approve="1" type="button">Approve group</button><span class="gmsg" style="color:var(--text-muted)"></span></div>' +
+        '<div class="grprows">' + x.rows.map(r => '<label><input type="checkbox" checked data-r="' + r.r + '"><span>' + dmy(r.date) + '</span><b>' + money(r.amt) + '</b><span>' + esc(r.op2 === 'Expenses' ? '' : '+ ') + esc(r.det) + '</span><span dir="auto">' + esc(r.ex) + '</span></label>').join('') + '</div>' : '') + '</div>';
+  }).join('');
+}
+$('grpList').onchange = e => {
+  const c = e.target.closest('.alcard'), g = e.target.dataset.g; if (!c || !g) return;
+  const sub = c.querySelector('[data-g=sub]'), nw = c.querySelector('[data-g=new]');
+  if (g === 'cat') { sub.innerHTML = subOptions(e.target.value, ''); nw.classList.add('hide'); }
+  if (g === 'sub') { const on = sub.value === NEWSUB; nw.classList.toggle('hide', !on); if (on) nw.focus(); }
+};
+function saveGroup(items, done, fail) {           // items: [{r, cat, sub}]
+  const sent = items.map(i => ({row: i.r.r, ts: i.r.ts, cat: i.cat, sub: i.sub})), before = items.map(i => ({ts: i.r.ts, amt: i.r.amt, cat: i.r.cat, sub: i.r.sub}));
+  google.script.run.withSuccessHandler(() => {
+    let nw = false; items.forEach(i => { i.r.cat = i.cat; i.r.sub = i.sub; if (i.cat && i.sub && i.cat !== 'UnSorted') { const l = cfg.subs[i.cat] = cfg.subs[i.cat] || []; if (!l.includes(i.sub)) { l.push(i.sub); nw = true; } } });
+    if (nw) google.script.run.dashSaveCfg(JSON.stringify(cfg));
+    LN = null; done(before); renderAll();
+  }).withFailureHandler(fail).dashSaveCats(sent);
+}
+$('grpList').onclick = e => {
+  const c = e.target.closest('.alcard'); if (!c) return; const g = grps.find(x => x.k === c.dataset.k); if (!g) return;
+  if (e.target.closest('[data-toggle]')) { grpOpen = grpOpen === g.k ? '' : g.k; renderGroups(); return; }
+  const b = e.target.closest('[data-approve]'); if (!b) return;
+  const say = t => { c.querySelector('.gmsg').textContent = t; }, cat = c.querySelector('[data-g=cat]').value, s = c.querySelector('[data-g=sub]').value, sub = (s === NEWSUB ? c.querySelector('[data-g=new]').value : s).trim();
+  const ids = new Set([...c.querySelectorAll('.grprows input:checked')].map(i => +i.dataset.r)), list = g.rows.filter(r => ids.has(r.r));
+  if (!cat) { say('Choose a category first.'); return; } if (!sub) { say(cat === 'Travels' ? 'Name the trip (Sub-category).' : 'Choose a sub-category.'); return; } if (!list.length) { say('No entry is ticked.'); return; }
+  b.disabled = true; say('Saving ' + list.length + '…');
+  saveGroup(list.map(r => ({r: r, cat: cat, sub: sub})), before => { grpUndo = {list: before, name: cat + ' / ' + sub}; grpOpen = ''; $('grpMsg').textContent = list.length + ' saved as ' + cat + ' / ' + sub + '.'; }, er => { b.disabled = false; say('Not saved: ' + (er && er.message || er)); });
+};
+$('grpUndo').onclick = () => {
+  if (!grpUndo) return; const u = grpUndo, items = u.list.map(b => ({r: rows.find(x => x.ts === b.ts && x.amt === b.amt), cat: b.cat, sub: b.sub})).filter(i => i.r);
+  $('grpMsg').textContent = 'Undoing…'; saveGroup(items, () => { grpUndo = null; $('grpMsg').textContent = 'Undone: ' + u.name + '.'; }, er => { $('grpMsg').textContent = 'Not undone: ' + (er && er.message || er); });
+};
 
 aeDefaults(); aeRefresh();
 
@@ -1968,11 +2454,12 @@ $('secHide').onclick = () => secHide('');
 let setTab = 'filter';
 function showSetTab(t) {
   setTab = t;
-  [['filter', 'setFilter'], ['accts', 'setAccts'], ['cards', 'setCards'], ['sheets', 'setSheets'], ['years', 'setYears']].forEach(([k, id]) => $(id).classList.toggle('hide', k !== t));
+  [['filter', 'setFilter'], ['accts', 'setAccts'], ['cards', 'setCards'], ['sheets', 'setSheets'], ['years', 'setYears'], ['learned', 'setLearned']].forEach(([k, id]) => $(id).classList.toggle('hide', k !== t));
   document.querySelectorAll('#setTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t !== 'cards') secHide('');                    // the private data never stays on screen when you leave its tab
   if (t === 'sheets') renderSheets();
   if (t === 'years') renderYears();
+  if (t === 'learned') renderLearned();
   if (t === 'accts') shLoad(); else if (t === 'cards') setTimeout(() => $('secPin').focus(), 50);
 }
 $('setTabs').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) showSetTab(b.dataset.t); };
@@ -2029,6 +2516,7 @@ buildFilters();                          // the filter lists must exist before t
 showTab(document.querySelector('#tabs .on').dataset.t);
 $('tbl').innerHTML = '<tr><td class="empty">Loading records…</td></tr>';
 renderCreditSnapshot();
+renderOv();
 load();
 </script>
 </body>
