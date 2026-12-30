@@ -39,7 +39,8 @@ h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.02em}
 #status.ok,#creditStatus.ok{background:var(--pos-soft);border-color:var(--pos-border);color:#065f46}
 #status.bad,#creditStatus.bad{background:var(--warn-soft);border-color:var(--warn-border);color:#92400e}
 .status-indicator-dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px rgba(16,185,129,.2)}
-nav#tabs{display:flex;gap:6px;padding:0 32px;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+html{scroll-padding-top:calc(var(--headH,71px) + 64px)}
+nav#tabs{position:sticky;top:var(--headH,71px);z-index:29;display:flex;gap:6px;padding:0 32px;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
 nav#tabs::-webkit-scrollbar{display:none}
 nav#tabs button{border:0;background:none;padding:13px 18px;font:inherit;font-weight:500;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;display:inline-flex;align-items:center;gap:7px}
 nav#tabs button .material-symbols-outlined{font-size:17px;color:var(--text-subtle)}
@@ -1337,10 +1338,18 @@ function setPend(rn, k, v) {
 }
 
 /* ---------- events ---------- */
+// The tab titles stay pinned right under the header, whatever its height is.
+const pinTabs = () => document.documentElement.style.setProperty('--headH', Math.floor(document.querySelector('header').getBoundingClientRect().height) + 'px');
+pinTabs(); addEventListener('resize', pinTabs);
+if (window.ResizeObserver) new ResizeObserver(pinTabs).observe(document.querySelector('header'));
 function showTab(t) {
+  const moved = $(t).hidden;
   ['records', 'accounts', 'catview', 'cattot', 'cats', 'alerts', 'add'].forEach(id => $(id).hidden = id !== t);
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   renderLazy(t); if (t === 'alerts') renderAlerts();
+  if (moved) window.scrollTo(0, 0);   // a new tab opens from its top, not from where the last one was scrolled
+  const nav = $('tabs'), b = nav.querySelector('button.on');
+  if (b) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;   // on a phone, keep the open tab in sight
 }
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t) showTab(b.dataset.t); };
 $('status').onclick = () => showTab('cats');
