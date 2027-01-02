@@ -288,6 +288,40 @@ table.ov tr[data-fold],table.ov tr[data-go]{cursor:pointer}
 .grprows{margin-top:10px;max-height:340px;overflow:auto;border-top:1px solid var(--border)}
 .grprows label{display:grid;grid-template-columns:auto 84px 80px 1fr;gap:4px 10px;padding:8px 2px;border-bottom:1px solid var(--border);font-size:var(--fs-m);cursor:pointer;align-items:center}
 .grprows label b{text-align:right}.grprows label span:last-child{grid-column:2/-1;color:var(--text-muted);overflow-wrap:anywhere}
+/* records on the phone */
+.rec{background:var(--bg-card);border:1px solid var(--border);border-top:0}
+.rec:first-child{border-top:1px solid var(--border-strong)}
+.rec.on{background:var(--field);border-left:3px solid var(--text-main)}
+.rechead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;min-height:60px;align-content:center;padding:9px 12px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.recwhat,.recsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recwhat>span,.recsub,.reccat{color:var(--text-muted)}
+.recsub,.reccat{font-size:var(--fs-s)}
+.recamt{text-align:right;font-size:var(--fs-l);line-height:1.35}
+.reccat{text-align:right;max-width:38vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec.exp .recamt{color:var(--neg)}.rec.inc .recamt{color:var(--pos)}.rec .edited{background:var(--edited)}
+.recmore{padding:2px 12px 12px}
+.recmore dl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0;padding-top:10px;border-top:1px solid var(--border)}
+.recmore dt{font-size:var(--fs-s);color:var(--text-muted)}.recmore dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.recmore .link{font-size:var(--fs-m);min-height:28px}
+.recbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.btn.del{color:var(--neg)}
+button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-size:var(--fs-s);text-align:left;cursor:pointer;align-items:baseline}
+.ovone{flex-basis:100%;font-size:var(--fs-m)}.ovone b{font-family:inherit;font-size:var(--fs-l);color:var(--text-main)}
+@media(max-width:720px){
+  select,input[type=text],input[type=number],input[type=search],input[type=date],input[type=time],input[type=password],.btn{min-height:44px}
+  .rowbtn{min-height:40px;padding:4px 14px;font-size:var(--fs-m)}
+  button.ovhead{min-height:36px}
+  #aeGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px}
+  #aeGrid>label{grid-column:span 2;justify-content:flex-end}
+  #aeGrid>.aeq{grid-column:span 1}
+  #aeAmtBox,#aeDetBox:has(.picks:not(:empty)),#aeDetBox:has(.picks:not(:empty))+label,#aeCatBox:has(.picks:not(:empty)),#aeCatBox:has(.picks:not(:empty))+label{grid-column:1/-1!important}
+  #aeAmt{font-size:var(--fs-xl);font-weight:600;padding:6px 12px}
+  #aeGrid select{padding-left:10px;padding-right:26px;background-position:right 7px center;text-overflow:ellipsis}
+  #aeSms{field-sizing:content;height:auto;min-height:68px;max-height:190px}
+  #aeSms:not(:focus):placeholder-shown{height:68px}
+  #aeSave{width:100%}
+  .picks .chip{min-height:36px}
+}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation-duration:3s!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -381,7 +415,8 @@ table.ov tr[data-fold],table.ov tr[data-go]{cursor:pointer}
       <div id="checks" style="margin-top:8px"></div>
     </details>
     <div class="inline" style="justify-content:flex-end;margin:0 0 10px"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Rows to load<select id="fRows"><option value="10">10</option><option value="30">30</option><option value="70">70</option><option value="100">100</option><option value="all">All</option></select></label></div>
-    <div class="tablewrap"><table id="tbl"></table></div>
+    <div class="tablewrap" id="tblWrap"><table id="tbl"></table></div>
+    <div id="recList" hidden></div>
     <p style="text-align:center"><button class="btn alt" id="more" hidden></button></p>
   </section>
 
@@ -526,7 +561,7 @@ table.ov tr[data-fold],table.ov tr[data-go]{cursor:pointer}
       </div>
     </div>
     <div class="panel">
-      <div class="controls">
+      <div class="controls" id="aeGrid">
         <label class="f">Transaction type<select id="aeType"></select></label>
         <label class="f" id="aeWdBox">Withdrawn from<select id="aeWd"></select></label>
         <label class="f hide" id="aeO1Box">1st other account<input type="text" id="aeO1"></label>
@@ -534,11 +569,11 @@ table.ov tr[data-fold],table.ov tr[data-go]{cursor:pointer}
         <label class="f" id="aeFeeBox">Fees (SAR)<select id="aeFee"></select></label>
         <label class="f hide" id="aeDepBox">Deposited into<select id="aeDep"></select></label>
         <label class="f hide" id="aeO2Box">2nd other account<input type="text" id="aeO2"></label>
-        <label class="f">Amount (SAR)<input type="text" id="aeAmt" inputmode="decimal" placeholder="0.00"></label>
+        <label class="f" id="aeAmtBox">Amount (SAR)<input type="text" id="aeAmt" inputmode="decimal" placeholder="0.00"></label>
         <label class="f">Date<input type="date" id="aeDate"></label>
-        <label class="f">Hour<input type="text" id="aeH" inputmode="numeric" maxlength="2" placeholder="HH"></label>
-        <label class="f">Minute<input type="text" id="aeM" inputmode="numeric" maxlength="2" placeholder="MM"></label>
-        <label class="f"><span>Details <small id="aeDetTag" class="ltag"></small></span><select id="aeDet"></select><span class="chips picks" id="aeDetPicks"></span></label>
+        <label class="f aeq">Hour<input type="text" id="aeH" inputmode="numeric" maxlength="2" placeholder="HH"></label>
+        <label class="f aeq">Minute<input type="text" id="aeM" inputmode="numeric" maxlength="2" placeholder="MM"></label>
+        <label class="f" id="aeDetBox"><span>Details <small id="aeDetTag" class="ltag"></small></span><select id="aeDet"></select><span class="chips picks" id="aeDetPicks"></span></label>
         <label class="f">Extras<input type="text" id="aeExtras" placeholder="Item, merchant, person..."></label>
         <label class="f hide" id="aeCatBox"><span>Category <small id="aeCatTag" class="ltag"></small></span><select id="aeCat"></select><span class="chips picks" id="aeCatPicks"></span></label>
         <label class="f hide" id="aeSubBox">Sub-category<select id="aeSub"></select><input type="text" id="aeSubNew" class="hide" placeholder="New sub-category"></label>
@@ -977,7 +1012,29 @@ function balancesUntil(until) {                 // TOTAL CREDIT of every account
   rows.forEach(r => { if (!until || rowKey(r) <= until) e.apply(r); });
   return e;
 }
+const PHONE = matchMedia('(max-width:720px)');
+let recOpen = null;                             // the record unfolded in the phone list (by its key, so it survives a reload)
+const recId = r => r.ts + '|' + r.amt + '|' + r.date;
+function phoneRows(list, afterMap) {            // one record = what + amount, then when + account + category; a press shows the rest
+  return list.map(r => {
+    const on = recOpen === recId(r), cls = r.op2 === 'Incomes' ? 'inc' : r.op2 === 'Expenses' ? 'exp' : 'btw', sign = r.op2 === 'Incomes' ? '+' : r.op2 === 'Expenses' ? '-' : '';
+    const ed = ks => !!r.ed && ks.some(k => r.ed.includes(k)), mk = ks => ed(ks) ? ' class="edited" title="Cell Edited"' : '';
+    const c = catOf(r), full = c + (r.sub ? ' / ' + r.sub : ''), time = r.h || r.m ? r.h + ':' + pad2(r.m) : '';
+    const acc = n => n ? '<button type="button" class="link" data-acc="' + esc(n) + '">' + esc(n) + '</button>' : '';
+    const f = (label, ks, v) => v ? '<div><dt>' + label + '</dt><dd' + mk(ks) + '>' + v + '</dd></div>' : '';
+    return '<div class="rec ' + cls + (on ? ' on' : '') + '"><button type="button" class="rechead" data-rec="' + esc(recId(r)) + '" aria-expanded="' + on + '">' +
+      '<span class="recwhat"><b' + mk(['det']) + '>' + esc(r.det || r.op2) + '</b>' + (r.ex ? ' <span' + mk(['ex']) + '>' + esc(r.ex) + '</span>' : '') + '</span><span class="recamt"><b' + mk(['amt']) + '>' + sign + money(r.amt) + '</b></span>' +
+      '<span class="recsub"><span' + mk(['date', 'h', 'm']) + '>' + dmy(r.date || '') + ' ' + time + '</span> · <span' + mk(['wd', 'dep', 'o1', 'o2']) + '>' + esc([r.wd, r.dep].filter(Boolean).join(' → ') || 'no account') + '</span></span>' +
+      '<span class="reccat">' + (needsCat(r) ? '<span class="tag altag">needs category</span>' : esc(r.sub || c)) + '</span></button>' +
+      (on ? '<div class="recmore"><dl>' + f('Operation', ['op'], esc(r.op === 'Refund' ? 'Refund' : r.op2)) + f('Sheet row', [], r.r) + f('Withdrawn', ['wd', 'o1'], acc(r.wd)) + f('Deposited', ['dep', 'o2'], acc(r.dep)) +
+        f('Fees', ['fee'], r.fee ? money(r.fee) : '') + f('Cash back', ['amt2', 'cbp', 'sms2'], r.cbx ? '+' + money(r.cbx) : '') +
+        (afterMap[r.r] || []).map(a => f('Credit after, ' + esc(CARD_LABEL[a[0]] || a[0]), [], '<span' + (a[1] < 0 ? ' style="color:var(--neg)"' : '') + '>' + money(a[1]) + '</span>')).join('') +
+        f('Category', [], c ? esc(full) : '') + '</dl>' + (r.sms ? '<div class="ensms" dir="auto"><span' + mk(['sms']) + '>' + esc(r.sms) + '</span></div>' : '') +
+        '<div class="recbtns"><button class="btn alt" data-edit="' + r.r + '" type="button">Edit</button><button class="btn alt del" data-del="' + r.r + '" type="button">Delete</button></div></div>' : '') + '</div>';
+  }).join('');
+}
 function renderRecords() {
+  const phone = PHONE.matches; $('tblWrap').hidden = phone; $('recList').hidden = !phone; $(phone ? 'tbl' : 'recList').innerHTML = '';
   const afterMap = creditAfterMap();
   { const dup = [['Details', chipD], ['Category', chipC], ['Sub-category', chipS]].filter(x => x[1].size > 1).map(x => x[0]);
     $('chipHint').textContent = chipMode === 'all' && dup.length ? 'A row has only one ' + dup.join(' / ') + ' value, so two or more of them can never match together.' : ''; }
@@ -1002,6 +1059,10 @@ function renderRecords() {
   $('filtHint').textContent = nAct ? nAct + ' active' : 'none active';
   $('sumHint').textContent = view.length + ' rows · Net ' + money(inc - exp - feeCol) + ' SAR';
   const head = '<tr><th></th><th>Row</th><th>Date</th><th>H:M</th><th>Operation</th><th>Withdrawn</th><th>Deposited</th><th class="n">Amount</th><th class="n">Fees</th><th class="n">Cash back</th><th>Credit after</th><th>Details</th><th>Category</th><th>Extras</th><th>SMS</th></tr>';
+  if (phone) {
+    $('recList').innerHTML = phoneRows(view.slice(0, shown), afterMap) || '<div class="empty">No rows match these filters. Clear a filter or pick another salary period.</div>';
+    $('more').hidden = view.length <= shown; $('more').textContent = 'Show ' + Math.min(pageSize(), view.length - shown) + ' more (' + (view.length - shown) + ' left)'; return;
+  }
   if (!view.length) { $('tbl').innerHTML = head + '<tr><td colspan="15" class="empty">No rows match these filters. Clear a filter or pick another salary period.</td></tr>'; $('more').hidden = true; return; }
   const body = view.slice(0, shown).map(r => {
     const cls = r.op2 === 'Incomes' ? 'inc' : r.op2 === 'Expenses' ? 'exp' : 'btw';
@@ -1375,10 +1436,14 @@ function showTab(t) {
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.t) showTab(b.dataset.t); };
 $('status').onclick = () => showTab('cats');
 $('reload').onclick = () => load(true);
-$('tbl').onclick = e => {
+PHONE.addEventListener('change', () => { if (dataReady) renderRecords(); });
+$('recList').onclick = $('tbl').onclick = e => {
   const b = e.target.closest('button[data-edit],button[data-del]');
   if (b) { const row = rows.find(x => x.r === +(b.dataset.edit || b.dataset.del)); if (row) { if (b.dataset.edit) editEntry(row); else deleteEntry(row); } return; }
-  const a = e.target.dataset.acc; if (a) { $('fAcc').value = a; shown = pageSize(); renderRecords(); }
+  const a = e.target.dataset.acc; if (a) { $('fAcc').value = a; shown = pageSize(); renderRecords(); return; }
+  const o = e.target.closest('[data-rec]'); if (!o) return;
+  const k = o.dataset.rec; recOpen = recOpen === k ? null : k; renderRecords();
+  const again = [...document.querySelectorAll('#recList [data-rec]')].find(x => x.dataset.rec === k); if (again) again.focus({preventScroll: true});
 };
 ['fOp', 'fDet', 'fSal', 'fCat', 'fAcc'].forEach(id => $(id).onchange = () => { shown = pageSize(); renderRecords(); });
 $('fQ').oninput = debounce(() => { shown = pageSize(); renderRecords(); }, 200);
@@ -1398,6 +1463,7 @@ $('clrS').onclick = () => { chipS.clear(); refreshLabelChips(); shown = pageSize
 $('clrP').onclick = () => { chipP.clear(); buildFilters(); chipClick(chipP, 'chipsP'); chipClick(chipD, 'chipsD'); renderRecords(); };
 function clearRecordFilters() {          // every selected filter at once: the five lists, the search box and both chip groups
   chipP.clear(); chipD.clear(); chipC.clear(); chipS.clear(); $('fQ').value = '';
+  ['fOp', 'fDet', 'fSal', 'fAcc', 'fCat'].forEach(id => $(id).selectedIndex = 0);   // buildFilters keeps what is selected
   buildFilters(); chipClick(chipP, 'chipsP'); chipClick(chipD, 'chipsD'); shown = pageSize(); renderRecords();
 }
 $('clrAll').onclick = clearRecordFilters;
@@ -2053,6 +2119,7 @@ function renderOv() {
   const caret = k => '<span class="caret">' + (ovOpen.has(k) ? '▾' : '▸') + '</span>', fold = k => ' data-fold="' + k + '" tabindex="0" role="button" aria-expanded="' + ovOpen.has(k) + '"';
   const keys = f => [...new Set([].concat(...past.map(o => Object.keys(f(o))), Object.keys(f(now))))].map(k => [k, avg(o => f(o)[k]) || 0]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
   const go = q => ' data-go="' + esc(JSON.stringify(q)) + '" tabindex="0" role="button"';
+  const shut = ovOpen.has('shut');
   let h = line('ovmain', caret('d') + 'Daily items', o => o.d, fold('d'));
   if (ovOpen.has('d')) h += keys(o => o.daily).map(k => line('ovsub', esc(k), o => o.daily[k] || 0, go({det: k}))).join('');
   h += line('ovmain', caret('s') + 'Special spending', o => o.s, fold('s'));
@@ -2077,12 +2144,12 @@ function renderOv() {
     h += '<tr class="ovsub ovnote"><td colspan="3">Balance per person, all your records</td></tr>' + Object.keys(who).filter(k => Math.abs(who[k]) >= 0.005).sort((a, b) => Math.abs(who[b]) - Math.abs(who[a])).map(k => '<tr class="ovsub"' + go({cat: DEBT_CAT, sub: k, all: 1}) + '><td>' + esc(k) + '</td><td class="n" colspan="2">' + (who[k] > 0 ? 'you paid ' : 'you received ') + money(Math.abs(who[k])) + ' more</td></tr>').join('');
   }
   const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000) + 1;
-  box.innerHTML = '<div class="ovhead"><b>This period</b><span>' + dmy(p.start) + ' → ' + dmy(p.end) + ' · day ' + days(p.start, p.today) + ' of ' + days(p.start, p.end) + '</span></div>' +
-    '<table class="ov"><tr><th>SAR</th><th class="n">Average' + (n ? '<br><small>' + n + ' period' + (n === 1 ? '' : 's') + '</small>' : '') + '</th><th class="n">This<br><small>period</small></th></tr>' + h + '</table>';
+  box.innerHTML = '<button type="button" class="ovhead" data-fold="shut" aria-expanded="' + !shut + '"><b><span class="caret">' + (shut ? '▸' : '▾') + '</span>This period</b><span>' + dmy(p.start) + ' → ' + dmy(p.end) + ' · day ' + days(p.start, p.today) + ' of ' + days(p.start, p.end) + '</span>' + (shut ? '<span class="ovone"><b>' + num(now.t) + '</b> spent · average ' + num(avg(o => o.t)) + '</span>' : '') + '</button>' +
+    (shut ? '' : '<table class="ov"><tr><th>SAR</th><th class="n">Average' + (n ? '<br><small>' + n + ' period' + (n === 1 ? '' : 's') + '</small>' : '') + '</th><th class="n">This<br><small>period</small></th></tr>' + h + '</table>');
 }
 function ovClick(tr) {
   if (!tr) return;
-  if (tr.dataset.fold) { const k = tr.dataset.fold; ovOpen.has(k) ? ovOpen.delete(k) : ovOpen.add(k); try { localStorage.setItem('mb_ov', JSON.stringify([...ovOpen])); } catch (e) { /* ignore */ } renderOv(); return; }
+  if (tr.dataset.fold) { const k = tr.dataset.fold; ovOpen.has(k) ? ovOpen.delete(k) : ovOpen.add(k); try { localStorage.setItem('mb_ov', JSON.stringify([...ovOpen])); } catch (e) { /* ignore */ } renderOv(); const again = $('ovBox').querySelector('[data-fold="' + k + '"]'); if (again) again.focus({preventScroll: true}); return; }
   if (!tr.dataset.go) return;
   const q = JSON.parse(tr.dataset.go); if (q.tab) { showTab(q.tab); return; }
   if (activeFy !== 'all') { $('fySel').value = 'all'; setFy('all'); }
@@ -2093,7 +2160,7 @@ function ovClick(tr) {
   if (!q.all) $('fSal').value = periodAt(0).key;
   refreshLabelChips(); renderRecords(); showTab('records');
 }
-$('ovBox').onclick = e => ovClick(e.target.closest('tr[data-fold],tr[data-go]'));
+$('ovBox').onclick = e => ovClick(e.target.closest('[data-fold],tr[data-go]'));
 $('ovBox').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr')) { e.preventDefault(); ovClick(e.target); } };
 
 /* ---------- Alerts: list, pass, history, recheck ---------- */
@@ -2544,7 +2611,7 @@ try { const sv = localStorage.getItem('mb_rows'); if (sv && [...$('fRows').optio
 shown = pageSize();
 buildFilters();                          // the filter lists must exist before the first rows are shown
 showTab(document.querySelector('#tabs .on').dataset.t);
-$('tbl').innerHTML = '<tr><td class="empty">Loading records…</td></tr>';
+$('tbl').innerHTML = '<tr><td class="empty">Loading records…</td></tr>'; $('recList').innerHTML = '<div class="empty">Loading records…</div>'; $('tblWrap').hidden = PHONE.matches; $('recList').hidden = !PHONE.matches;
 renderCreditSnapshot();
 renderOv();
 load();

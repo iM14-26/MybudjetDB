@@ -53,7 +53,13 @@ One movement: the ink line under the open tab, 0.22 s. It is off when the device
 | Disabled | 55% opacity, no hover |
 | Error / warning | `--neg` on `--neg-soft` / `--warn-text` on `--warn-soft` |
 | Loading / empty | Plain text. To be designed in step 3 |
-| Phone (720 px and less) | Same layout, tighter padding. Records rows and the form are step 2 |
+| Phone (720 px and less) | See below |
+
+## Phone
+- **Records** are two-line rows: what and amount, then when, account and category. The amount is never cut. Edit and Delete appear only in an opened row, so Delete is never beside a scrolling thumb.
+- **New Entry** uses a 4-step grid: most fields take half, hour and minute a quarter, the amount a full line. A field with suggestion buttons takes a full line.
+- **This period** folds to one line, and the choice is remembered on that device.
+- Controls are at least 44 px high, suggestion buttons 36 px.
 
 ## Icons
 Drawn in the page as 24 px line SVG, class `ic`, `currentColor`, `aria-hidden`. Always beside a word or on a labelled button.
