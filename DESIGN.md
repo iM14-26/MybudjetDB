@@ -43,17 +43,23 @@ Every value below is a CSS custom property at the top of `index.html` (`:root`).
 - The faint page lines never run behind figures.
 
 ## Motion
-One movement: the ink line under the open tab, 0.22 s. It is off when the device asks for reduced motion.
+The ink line under the open tab, 0.22 s, plus the waiting signs listed under States. All are off when the device asks for reduced motion.
 
 ## States
-| State | Now |
-|---|---|
-| Keyboard focus | 2 px pen-blue outline |
-| Open tab | Pen blue, ink line, `aria-current="page"` |
-| Disabled | 55% opacity, no hover |
-| Error / warning | `--neg` on `--neg-soft` / `--warn-text` on `--warn-soft` |
-| Loading / empty | Plain text. To be designed in step 3 |
-| Phone (720 px and less) | See below |
+| State | How it looks | In the code |
+|---|---|---|
+| First loading | Ruled lines in the shape of the list, in every tab. New Entry is usable at once | `paintWait(false)`, `skel()` |
+| Updating over data | A blue line on top of the tabs and a turning Reload icon. Data stays on screen | `busy(true)` |
+| Empty | Title, one line of explanation, and a button if there is a way out | `emptyBox()` |
+| Read error, offline | Red bar under the tabs with Try again and Close. Reads again by itself when the connection is back | `errBar()` |
+| First read failed | Each tab says so and offers Try again | `paintWait(true)` |
+| Result beside its button | ✓ green or ✕ red text, and what happened to the user's input | `say(id, text, 'ok' / 'bad' / 'busy')` |
+| Result after the screen moved | Dark note at the bottom for 6 seconds | `toast()` |
+| Keyboard focus | 2 px pen-blue outline | |
+| Open tab | Pen blue, ink line, `aria-current="page"` | |
+| Disabled | 55% opacity, no hover | |
+
+Rules: a failure never disappears by itself, always says what happened to the user's input, and never relies on colour alone. Errors use `role="alert"`, results `role="status"`. With reduced motion, nothing moves and the blue line stands still.
 
 ## Phone
 - **Records** are two-line rows: what and amount, then when, account and category. The amount is never cut. Edit and Delete appear only in an opened row, so Delete is never beside a scrolling thumb.

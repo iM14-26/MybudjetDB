@@ -120,8 +120,27 @@ td.acc:hover{color:var(--primary);text-decoration:underline}
 .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
 .dot.ok{background:var(--pos);box-shadow:0 0 0 3px var(--pos-soft)}
 .dot.bad{background:var(--warn);box-shadow:0 0 0 3px var(--warn-soft)}
-.empty{padding:36px 20px;text-align:center;color:var(--text-muted);font-style:italic}
-#err{display:none;background:var(--neg-soft);border:1px solid var(--neg-border);color:var(--neg);padding:12px 18px;border-radius:var(--radius-sm);margin-bottom:16px;font-weight:500}
+.empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:32px 20px;text-align:center;color:var(--text-muted);white-space:normal;background:var(--bg-card)}
+td.empty{display:table-cell}
+.empty b{font-family:var(--font-title);font-size:var(--fs-l);font-weight:600;word-spacing:.2em;color:var(--text-main)}
+.empty .btn{margin-top:12px}
+#recList>.empty,#alList>.empty,#ctGrid>.empty,#accCards>.empty{border:1px solid var(--border);border-radius:var(--radius-md)}
+#ctGrid>.empty,#ctGrid>.skel,#accCards>.empty,#accCards>.skel{grid-column:1/-1}
+td.bare{padding:0;white-space:normal}tr:hover td.bare{background:none}
+.skel{background:var(--bg-card);padding:4px 16px}
+.skel i{display:block;height:44px;border-bottom:1px solid var(--border);background:linear-gradient(var(--border),var(--border)) 0 50%/46% 10px no-repeat,linear-gradient(var(--border),var(--border)) 100% 50%/18% 10px no-repeat;animation:wait 1.4s ease-in-out infinite alternate}
+.skel i:nth-of-type(even){background-size:32% 10px,13% 10px}.skel i:last-child{border-bottom:0}
+@keyframes wait{to{opacity:.45}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ovfail{margin:6px 0 2px;color:var(--text-muted)}
+.msg{color:var(--text-muted)}.msg.ok{color:var(--pos);font-weight:600}.msg.bad{color:var(--neg);font-weight:600}
+.msg.ok::before,#toast.ok::before{content:'✓ '}.msg.bad::before{content:'✕ '}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);width:max-content;padding:12px 18px;border-radius:var(--radius-md);background:var(--text-main);color:var(--bg-card);font-weight:600;box-shadow:var(--shadow-menu)}
+body.busy nav#tabs::after{content:'';position:fixed;left:0;right:0;top:var(--headH,71px);height:2px;background:var(--primary);transform-origin:left;animation:ink 1.6s ease-in-out infinite}
+@keyframes ink{0%{transform:scaleX(0)}60%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+body.busy #reload .ic{animation:spin 1.1s linear infinite}
+#err{display:none;position:sticky;top:calc(var(--headH,71px) + 56px);z-index:20;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;background:var(--neg-soft);border:1px solid var(--neg-border);border-left:3px solid var(--neg);color:var(--text-main);padding:12px 16px;border-radius:var(--radius-sm);margin-bottom:16px}
+#err b{display:block;color:var(--neg)}#err>div:first-child{flex:1 1 240px;overflow-wrap:anywhere}.errbtns{display:flex;gap:8px}
 #loading{padding:8px 14px;margin-bottom:12px;color:var(--text-muted);font-weight:500;font-size:var(--fs-s);display:flex;align-items:center;gap:10px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-sm)}
 #alNote,#accStale,#fyNote,#accounts>.group-title{background:var(--bg-page)}
 .spinner{width:14px;height:14px;border:2px solid var(--primary-border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
@@ -320,9 +339,10 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
   #aeSms{field-sizing:content;height:auto;min-height:68px;max-height:190px}
   #aeSms:not(:focus):placeholder-shown{height:68px}
   #aeSave{width:100%}
+  #aeMsg:not(:empty){display:block;margin-top:8px}
   .picks .chip{min-height:36px}
 }
-@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation-duration:3s!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -330,7 +350,7 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
   <form id="loginForm">
     <div class="brand-icon">M</div>
     <h2>Sign in</h2>
-    <p id="loginMsg"></p>
+    <p id="loginMsg" role="alert"></p>
     <label class="f">Username<input id="loginUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label class="f">Password<input id="loginPass" type="password" autocomplete="current-password" required></label>
     <button class="btn" id="loginBtn" type="submit">Sign in</button>
@@ -340,7 +360,7 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
   <form id="pwForm">
     <h2>Change password</h2>
     <p id="pwHint"></p>
-    <p id="pwMsg"></p>
+    <p id="pwMsg" role="alert"></p>
     <label class="f" id="pwOldRow">Current password<input id="pwOld" type="password" autocomplete="current-password"></label>
     <label class="f">New password (12+ characters is best)<input id="pwNew" type="password" autocomplete="new-password" required></label>
     <label class="f">Repeat the new password<input id="pwNew2" type="password" autocomplete="new-password" required></label>
@@ -384,12 +404,12 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
   <button data-t="alerts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17h.01"/></svg> Alerts<span id="alTabN"></span></button>
 </nav>
 <main>
-  <div id="err"></div>
+  <div id="err" role="alert"></div>
   <div id="loading" hidden><div class="spinner"></div><span>Updating from the sheet in the background. You can already add entries.</span></div>
 
   <section id="records" hidden>
     <details class="panel" id="recPanel">
-      <summary class="fsum" style="flex-wrap:wrap"><b>Filters, totals &amp; verification</b><span class="hint" id="filtHint"></span><span class="hint" id="sumHint"></span><span class="dot ok" id="verifDot"></span><span class="hint" id="verifBadge"></span></summary>
+      <summary class="fsum" style="flex-wrap:wrap"><b>Filters, totals &amp; verification</b><span class="hint" id="filtHint"></span><span class="hint" id="sumHint"></span><span class="dot" id="verifDot"></span><span class="hint" id="verifBadge"></span></summary>
       <div class="group-title" style="margin-top:14px">Filters <button class="btn alt" id="clrAll" type="button" style="padding:3px 10px;font-size:var(--fs-s);text-transform:none;letter-spacing:0">Clear all filters</button></div>
       <div class="controls">
         <label class="f">Operation<select id="fOp"></select></label>
@@ -446,7 +466,7 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
       <div class="inline" style="margin-top:8px">
         <label class="f">New account<input type="text" id="newAcc" placeholder="e.g. Alinma"></label>
         <button class="btn alt" id="addAcc">Add account</button>
-        <span id="accMsg" style="color:var(--mute)"></span>
+        <span id="accMsg" role="status" style="color:var(--mute)"></span>
       </div>
     </div>
       <div id="setAccts" class="hide"><div id="shHint" style="color:var(--text-muted);margin-bottom:6px">Send your bank accounts on WhatsApp</div>
@@ -464,14 +484,14 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
       <div class="inline" style="margin-top:12px">
         <button class="btn" id="shSend" type="button">Send on WhatsApp</button>
         <button class="btn alt" id="shCopy" type="button">Copy</button>
-        <span id="shMsg" style="color:var(--text-muted)"></span>
+        <span id="shMsg" role="status" style="color:var(--text-muted)"></span>
       </div>
     </div>
       <div id="setCards" class="hide"><div id="secHint" style="color:var(--text-muted);margin-bottom:6px">PIN required · shown for 30 seconds</div>
       <div class="inline" id="secAsk" style="margin-top:14px">
         <label class="f">PIN<input type="password" id="secPin" inputmode="numeric" autocomplete="new-password" maxlength="12" style="max-width:170px"></label>
         <button class="btn" id="secShow" type="button">Show</button>
-        <span id="secMsg" style="color:var(--text-muted)"></span>
+        <span id="secMsg" role="status" style="color:var(--text-muted)"></span>
       </div>
       <div id="secData" class="hide" style="margin-top:14px">
         <div class="inline" style="justify-content:space-between;margin-bottom:8px"><span id="secTime" style="color:var(--text-muted);font-weight:600"></span><button class="btn alt" id="secHide" type="button">Hide now</button></div>
@@ -486,7 +506,7 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
           <label class="shopt" data-m="zero"><input type="radio" name="openMode" value="zero"><span><b>Start from zero</b><small>Entries holds the whole history, old and new.</small></span></label>
           <label class="shopt" data-m="sheet"><input type="radio" name="openMode" value="sheet"><span><b>Start from Accounts R2:S13</b><small>Entries holds only the rows after those opening credits.</small></span></label>
         </div>
-        <div id="openMsg" style="font-size:var(--fs-s);margin-top:8px"></div>
+        <div id="openMsg" role="status" style="font-size:var(--fs-s);margin-top:8px"></div>
         <div class="group-title" style="margin-top:18px">Ledger check</div>
         <label class="f" style="max-width:240px">Last day of the old entries<input type="date" id="carryDate"></label>
         <div id="carryOut" style="margin-top:12px"></div>
@@ -501,7 +521,7 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
       <div id="setYears" class="hide">
         <p style="color:var(--text-muted);font-size:var(--fs-s);margin:14px 0 0">Define your financial years by hand. Pick one in the header and every tab shows that year only. The credit then means the credit at the end of that year, with its Opening being the credit at its start.</p>
         <div class="tablewrap" style="margin-top:12px"><table id="fyTbl"></table></div>
-        <div class="inline" style="margin-top:12px"><button class="btn alt" id="fyAdd" type="button">Add financial year</button><span id="fyMsg" style="color:var(--text-muted)"></span></div>
+        <div class="inline" style="margin-top:12px"><button class="btn alt" id="fyAdd" type="button">Add financial year</button><span id="fyMsg" role="status" style="color:var(--text-muted)"></span></div>
       </div>
     </details>
   </section>
@@ -520,13 +540,13 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
 
   <section id="alerts" hidden>
     <div class="inline" style="justify-content:space-between;align-items:center;margin-bottom:10px"><nav id="alTabs" aria-label="Alerts"><button type="button" data-v="open" class="on">To review</button><button type="button" data-v="history">History</button></nav><button class="btn alt" id="alRecheck" type="button">Recheck all</button></div>
-    <p id="alNote" style="color:var(--text-muted);margin:0 0 12px;font-size:var(--fs-m)"></p>
+    <p id="alNote" role="status" style="color:var(--text-muted);margin:0 0 12px;font-size:var(--fs-m)"></p>
     <div id="alList"></div>
   </section>
 
   <section id="cats" hidden>
     <details class="panel" id="grpBox"><summary class="fsum"><b>Approve in groups</b><span class="hint" id="grpHead"></span></summary>
-      <p style="margin:10px 0"><span id="grpMsg" style="color:var(--text-muted)"></span> <button class="btn alt hide" id="grpUndo" type="button">Undo last approval</button></p>
+      <p style="margin:10px 0"><span id="grpMsg" role="status" style="color:var(--text-muted)"></span> <button class="btn alt hide" id="grpUndo" type="button">Undo last approval</button></p>
       <div id="grpList"></div>
     </details>
     <div class="panel">
@@ -542,11 +562,11 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
         <label class="f" style="margin-left:18px">Category<select id="newSubCat"></select></label>
         <label class="f">New sub-category<input type="text" id="newSub"></label>
         <button class="btn alt" id="addSub">Add sub-category</button>
-        <span id="subMsg" style="color:var(--text-muted)"></span>
+        <span id="subMsg" role="status" style="color:var(--text-muted)"></span>
       </div>
     </div>
     <div class="tablewrap"><table id="ctbl"></table></div>
-    <p><button class="btn" id="saveCats" disabled>Save to the sheet</button> <span id="saveMsg" style="color:var(--mute)"></span></p>
+    <p><button class="btn" id="saveCats" disabled>Save to the sheet</button> <span id="saveMsg" role="status" style="color:var(--mute)"></span></p>
   </section>
   <section id="add" hidden>
     <div id="aeEditBar" class="hide"><span id="aeEditText"></span><button class="btn alt" id="aeEditCancel" type="button">Cancel edit</button></div>
@@ -584,13 +604,14 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
         <textarea id="aeCbSms" rows="2" placeholder="Cash back notification SMS..."></textarea>
         <span><button class="btn alt" id="aePasteCb" type="button" style="margin-top:6px">Paste from clipboard</button></span>
       </label>
-      <p id="aeErr" style="color:var(--neg);margin:10px 0 0"></p>
+      <p id="aeErr" role="alert" style="color:var(--neg);margin:10px 0 0"></p>
       <div id="aeWarn" class="hide" role="alert"><b>Please check before saving</b><ul id="aeWarnList"></ul><div class="inline"><button class="btn" id="aeAnyway" type="button">Save anyway</button><button class="btn alt" id="aeBack" type="button">Go back</button></div></div>
-      <p style="margin:10px 0 0"><button class="btn" id="aeSave" type="button">Submit entry</button> <span id="aeMsg" style="color:var(--mute)"></span></p>
+      <p style="margin:10px 0 0"><button class="btn" id="aeSave" type="button">Submit entry</button> <span id="aeMsg" role="status" style="color:var(--mute)"></span></p>
     </div>
   </section>
 
 </main>
+<div id="toast" role="status" hidden></div>
 
 <script>
 /* ---------- Backend connection (GitHub Pages -> Apps Script web app) ---------- */
@@ -766,7 +787,7 @@ const creditKey = () => 'mb_credit_v1_' + activeFy;        // Account Credit tab
 function saveCredit(s) { try { localStorage.setItem(creditKey(), JSON.stringify(s)); } catch (e) { /* storage full: skip */ } }
 function renderCreditSnapshot() {         // shows the last known balances at once, before any data has arrived
   let s; try { s = JSON.parse(localStorage.getItem(creditKey())); } catch (e) { s = null; }
-  if (!s || s.v !== 3 || !Array.isArray(s.rows) || !s.rows.length) { $('acc').innerHTML = '<tr><td class="empty">Loading account credit…</td></tr>'; $('accCards').innerHTML = '<div class="acard"><div class="aclab">Loading account credit…</div></div>'; return; }
+  if (!s || s.v !== 3 || !Array.isArray(s.rows) || !s.rows.length) return;   // the waiting lines stay
   const td = v => '<td class="n">' + money(v) + '</td>';
   $('acc').innerHTML = '<tr>' + s.head.map((c, i) => '<th' + (i ? ' class="n"' : '') + '>' + esc(c) + '</th>').join('') + '</tr>' +
     s.rows.map(r => { const ex = r[r.length - 2], tc = r[r.length - 1];
@@ -778,23 +799,57 @@ function renderCreditSnapshot() {         // shows the last known balances at on
 }
 function wipeSaved() { ['mb_data_v2', 'mb_share_accts_v1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }   // saved ledger copies go when the sign-in ends
 const setSync = t => { $('sync').textContent = t || ''; };
+/* ---------- One way to say each thing (see DESIGN.md, States) ---------- */
+const errText = e => String(e && e.message || e || 'Unknown error').replace(/^(Failed to fetch|NetworkError.*|Load failed)$/, 'No answer from the server').replace(/([^.!?…])$/, '$1.');
+const offline = () => navigator.onLine === false;
+function say(id, text, kind) { const el = $(id); el.style.color = ''; el.className = 'msg' + (kind ? ' ' + kind : ''); el.textContent = text || ''; }   // beside its own button. kind: ok, bad, busy
+let toastTimer = 0;
+function toast(text, kind) {                    // for a result whose button is no longer on the screen
+  const t = $('toast'); clearTimeout(toastTimer); t.hidden = !text; if (!text) { t.textContent = ''; return; }
+  t.className = kind || 'ok'; t.textContent = text; if (kind !== 'busy') toastTimer = setTimeout(() => toast(''), 6000);
+}
+function busy(on) { document.body.classList.toggle('busy', on); $('reload').setAttribute('aria-busy', on); }
+function errBar(title, text, retry) {           // stays until it is closed, or until the next read works
+  const b = $('err'); b.style.cssText = title ? 'display:flex' : 'display:none'; b.dataset.kind = retry ? 'read' : '';
+  b.innerHTML = title ? '<div><b>' + esc(title) + '</b><span>' + esc(text) + '</span></div><div class="errbtns">' + (retry ? '<button class="btn" type="button" data-retry="1">Try again</button>' : '') + '<button class="btn alt" type="button" data-close="1">Close</button></div>' : '';
+}
+$('err').onclick = e => { if (e.target.closest('[data-retry]')) load(true); else if (e.target.closest('[data-close]')) errBar(); };
+window.addEventListener('online', () => { if ($('err').dataset.kind === 'read') load(true); });      // the connection came back: read again by itself
+const emptyBox = (title, text, act, label) => '<div class="empty"><b>' + esc(title) + '</b>' + (text ? '<span>' + esc(text) + '</span>' : '') + (act ? '<button class="btn alt" type="button" data-act="' + act + '">' + esc(label) + '</button>' : '') + '</div>';
+const skel = (n, text) => '<div class="skel"><span class="sr">' + esc(text) + '</span>' + '<i></i>'.repeat(n) + '</div>';
+document.addEventListener('click', e => {       // the button inside an empty place
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  ({clear: () => clearRecordFilters(), add: () => showTab('add'), records: () => showTab('records'), reload: () => load(true),
+    search: () => { const q = $('cvQ'); q.value = ''; q.dispatchEvent(new Event('input')); q.focus(); }})[b.dataset.act]();
+});
+function paintWait(failed) {                    // every tab before the first read: ruled lines while waiting, a way out when it failed
+  if (dataReady) return;
+  const box = (n, t) => failed ? emptyBox('Nothing loaded yet', 'The sheet could not be read.', 'reload', 'Try again') : skel(n, t), cell = x => '<tr><td class="bare">' + x + '</td></tr>';
+  $('recList').innerHTML = box(6, 'Loading records…'); $('tbl').innerHTML = cell(box(8, 'Loading records…'));
+  $('cvTbl').innerHTML = $('ctbl').innerHTML = cell(box(6, 'Loading categories…')); $('ctGrid').innerHTML = box(6, 'Loading category totals…');
+  $('ovBox').innerHTML = '<div class="ovhead"><b>This period</b></div>' + (failed ? '<p class="ovfail">Shown after the sheet is read. You can still add an entry below.</p>' : skel(4, 'Loading your spending…'));
+  if (!$('accCards').querySelector('.acval')) { $('acc').innerHTML = cell(box(6, 'Loading account credit…')); $('accCards').innerHTML = box(3, 'Loading account credit…'); }
+  if (failed) $('status').innerHTML = ICON.warn;
+}
 let firstLoad = true;
 function load(force) {
-  $('err').style.display = 'none';
+  errBar(); busy(true);
   const alive = sessionAlive(); if (!alive) wipeSaved();
   const c = firstLoad && alive ? loadCached() : null; firstLoad = false;
   const have = !!c || rows.length > 0;
   if (c) init(c);                              // saved copy: the app is usable immediately
-  if (have) setSync('Updating…'); else $('loading').hidden = false;
+  if (have) setSync('Updating…'); else { $('loading').hidden = false; paintWait(false); }
   google.script.run.withSuccessHandler(d => {
+    busy(false);
     if (d && Array.isArray(d.rows)) { saveCached(d); cfgFresh = true; }
     init(d); if (d && Array.isArray(d.rows)) setTimeout(settleAlerts, 50); setSync(d && Array.isArray(d.rows) ? 'Updated ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) : '');
   }).withFailureHandler(e => {
-    if (have) { setSync(''); $('err').style.display = 'block'; $('err').textContent = 'Could not refresh: ' + (e && e.message || e) + ' Showing saved data.'; }
+    busy(false);
+    if (have) { setSync('Not updated'); errBar(offline() ? 'You are offline' : 'Could not update', (offline() ? '' : errText(e) + ' ') + 'You are seeing the saved copy.' + (offline() ? ' It updates by itself when the connection is back.' : ''), true); }
     else showErr(e);
   }).dashGetData(!!force);
 }
-function showErr(e) { $('loading').hidden = true; $('accStale').textContent = $('accStale').textContent.replace('· updating…', '· could not update'); $('err').style.display = 'block'; $('err').textContent = 'Could not read the sheet: ' + (e && e.message || e); }
+function showErr(e) { $('loading').hidden = true; $('accStale').textContent = $('accStale').textContent.replace('· updating…', '· could not update'); errBar(offline() ? 'You are offline' : 'Could not read the sheet', offline() ? 'The sheet is read by itself when the connection is back.' : errText(e), true); paintWait(true); }
 function init(d) {
   if (!d || !Array.isArray(d.rows)) { showErr(new Error('The backend sent an empty reply. Press Reload.')); return; }
   cbInfo = d.cbCol || null;
@@ -814,7 +869,7 @@ function init(d) {
   $('loading').hidden = true;
   if (d.missing && d.missing.length) {
     const need = d.missing.filter(k => !['kind', 'url', 'cat', 'sub', 'sms2', 'o1', 'o2'].includes(k));
-    if (need.length) { $('err').style.display = 'block'; $('err').textContent = 'Header not found in Entries: ' + need.join(', '); }
+    if (need.length) { errBar('A column is missing in the sheet', 'Header not found in Entries: ' + need.join(', ') + '.'); }
   }
   const keep = ['fOp', 'fDet', 'fSal', 'fCat'].map(id => [id, $(id).value]);
   buildFilters(); keep.forEach(([id, v]) => { if ([...$(id).options].some(o => o.value === v)) $(id).value = v; });
@@ -1060,10 +1115,10 @@ function renderRecords() {
   $('sumHint').textContent = view.length + ' rows · Net ' + money(inc - exp - feeCol) + ' SAR';
   const head = '<tr><th></th><th>Row</th><th>Date</th><th>H:M</th><th>Operation</th><th>Withdrawn</th><th>Deposited</th><th class="n">Amount</th><th class="n">Fees</th><th class="n">Cash back</th><th>Credit after</th><th>Details</th><th>Category</th><th>Extras</th><th>SMS</th></tr>';
   if (phone) {
-    $('recList').innerHTML = phoneRows(view.slice(0, shown), afterMap) || '<div class="empty">No rows match these filters. Clear a filter or pick another salary period.</div>';
+    $('recList').innerHTML = phoneRows(view.slice(0, shown), afterMap) || (rows.length ? emptyBox('No records match', 'The filters or the search hide every record.', 'clear', 'Clear all filters') : emptyBox('No records yet', 'Entries you submit appear here.', 'add', 'New entry'));
     $('more').hidden = view.length <= shown; $('more').textContent = 'Show ' + Math.min(pageSize(), view.length - shown) + ' more (' + (view.length - shown) + ' left)'; return;
   }
-  if (!view.length) { $('tbl').innerHTML = head + '<tr><td colspan="15" class="empty">No rows match these filters. Clear a filter or pick another salary period.</td></tr>'; $('more').hidden = true; return; }
+  if (!view.length) { $('tbl').innerHTML = '<tr><td class="bare">' + (rows.length ? emptyBox('No records match', 'The filters or the search hide every record.', 'clear', 'Clear all filters') : emptyBox('No records yet', 'Entries you submit appear here.', 'add', 'New entry')) + '</td></tr>'; $('more').hidden = true; return; }
   const body = view.slice(0, shown).map(r => {
     const cls = r.op2 === 'Incomes' ? 'inc' : r.op2 === 'Expenses' ? 'exp' : 'btw';
     const c = catOf(r); const full = c + (r.sub ? ' / ' + r.sub : '');
@@ -1347,7 +1402,7 @@ function renderCatView() {
   const names = order.filter((c, i) => groups[c] && order.indexOf(c) === i);
   if (!names.length) {
     $('catTabs').innerHTML = ''; $('catSum').innerHTML = '';
-    $('cvTbl').innerHTML = '<tr><td class="empty">No categorized rows yet.</td></tr>'; return;
+    $('cvTbl').innerHTML = '<tr><td class="bare">' + emptyBox('Nothing in the categories yet', 'Records with a category are summed here.', 'records', 'Open Records') + '</td></tr>'; return;
   }
   if (!names.includes(catTab)) catTab = names[0];
   $('catTabs').innerHTML = names.map(c => '<button data-c="' + esc(c) + '"' + (c === catTab ? ' class="on"' : '') + '>' + esc(c) + ' (' + groups[c].length + ')</button>').join('');
@@ -1376,7 +1431,7 @@ function renderCatView() {
         '<td class="n incm">' + (t.inc ? money(t.inc) : '—') + '</td><td class="n outc">' + (t.out ? money(t.out) : '—') + '</td>' + balCell(t.bal) + '</tr>' +
         (open ? '<tr class="subdetail"><td colspan="4">' + detail(subMap[s]) + '</td></tr>' : '');
     }).join('') + '<tr class="cvtotal"><td>Total</td><td class="n incm">' + money(T.inc) + '</td><td class="n outc">' + money(T.out) + '</td>' + balCell(T.bal) + '</tr>'
-    : '<tr><td colspan="4" class="empty">No rows match this search.</td></tr>');
+    : '<tr><td colspan="4" class="bare">' + emptyBox('No match in this category', 'Try another word, or another category above.', 'search', 'Clear the search') + '</td></tr>');
 }
 $('cvQ').oninput = debounce(() => renderCatView(), 200);
 $('catTabs').onclick = e => { const c = e.target.dataset.c; if (c !== undefined) { catTab = c; renderCatView(); } };
@@ -1405,7 +1460,7 @@ function renderCats() {
   const all = $('showAll').checked;
   const list = rows.filter(r => inScope(r) && (all ? (!AUTO.includes(r.det) && r.op2 !== 'Between Acounts') : needsCat(r))).reverse();
   fillBulkSub(); renderGroups();
-  if (!list.length) { $('ctbl').innerHTML = '<tr><td class="empty">Nothing to categorize. Manual rows (My Relatives, Travels, Sakani, …) will appear here.</td></tr>'; return; }
+  if (!list.length) { $('ctbl').innerHTML = '<tr><td class="bare">' + emptyBox('Nothing waiting for a category', 'New My Relatives, Travels or Sakani entries without a category appear here.') + '</td></tr>'; return; }
   $('ctbl').innerHTML = '<tr><th></th><th>Row</th><th>Date</th><th>Details</th><th class="n">Amount</th><th>Category</th><th>Sub-category</th><th>Extras</th></tr>' + list.slice(0, 300).map(r => {
     const p = pend[r.r] || {cat: r.cat, sub: r.sub};
     return '<tr><td><input type="checkbox" class="ck" data-r="' + r.r + '"></td><td>' + r.r + '</td><td>' + esc(r.date) + '</td><td>' + esc(r.det) + '</td><td class="n">' + money(r.amt) + '</td><td><select data-r="' + r.r + '" data-k="cat"><option value="">—</option>' + opt(cats(), p.cat) + '</select></td><td class="subcell">' + subCell(r.r, p.cat, p.sub) + '</td><td><div class="xcell" title="' + esc(r.ex) + '">' + esc(r.ex) + '</div></td></tr>';
@@ -1416,7 +1471,7 @@ function setPend(rn, k, v) {
   const r = rows.find(x => x.r === rn);
   pend[rn] = pend[rn] || {cat: r.cat, sub: r.sub};
   pend[rn][k] = v;
-  $('saveCats').disabled = false; $('saveMsg').textContent = Object.keys(pend).length + ' unsaved change(s)';
+  $('saveCats').disabled = false; say('saveMsg', Object.keys(pend).length + ' unsaved change(s)');
 }
 
 /* ---------- events ---------- */
@@ -1523,13 +1578,13 @@ $('addCat').onclick = () => {
 $('saveCats').onclick = () => {
   const items = Object.keys(pend).map(k => ({row: +k, id: +k, ts: (rows.find(x => x.r === +k) || {}).ts, cat: pend[k].cat || '', sub: (pend[k].sub || '').trim()}));
   items.forEach(it => { if (it.cat && it.sub) { cfg.subs[it.cat] = cfg.subs[it.cat] || []; if (!cfg.subs[it.cat].includes(it.sub)) cfg.subs[it.cat].push(it.sub); } });
-  $('saveCats').disabled = true; $('saveMsg').textContent = 'Saving…';
+  $('saveCats').disabled = true; say('saveMsg', 'Saving…', 'busy');
   google.script.run.withSuccessHandler(() => {
     items.forEach(it => { const r = rows.find(x => x.r === it.id); if (r) { r.cat = it.cat; r.sub = it.sub; } });
     pend = {}; google.script.run.dashSaveCfg(JSON.stringify(cfg));
-    $('saveMsg').textContent = 'Saved ' + items.length + ' row(s) to the sheet.';
+    say('saveMsg', 'Saved ' + items.length + ' row(s) to the sheet.', 'ok');
     renderAll();
-  }).withFailureHandler(e => { $('saveCats').disabled = false; $('saveMsg').textContent = 'Save failed: ' + (e.message || e); }).dashSaveCats(items);
+  }).withFailureHandler(e => { $('saveCats').disabled = false; say('saveMsg', 'Save failed: ' + errText(e) + ' Your choices are still here.', 'bad'); }).dashSaveCats(items);
 };
 
 /* ---------- Add entry (MyBudjet form inside the dashboard) ---------- */
@@ -1846,11 +1901,12 @@ $('aeSave').onclick = () => {
   d.category = wantsCat ? $('aeCat').value : ''; d.sub = wantsCat ? ($('aeSub').value === NEWSUB ? $('aeSubNew').value : $('aeSub').value).trim() : '';
   if (!aeOk) { const probs = aeCheck(d); aeWarnShow(probs); if (probs.length) return; }
   $('aeWarn').classList.add('hide');
-  $('aeSave').disabled = true; $('aeMsg').style.color = 'var(--mute)'; $('aeMsg').textContent = 'Saving…';
+  if (offline()) { say('aeMsg', 'You are offline, so nothing was sent. Your entry is still in the form.', 'bad'); return; }
+  $('aeSave').disabled = true; say('aeMsg', 'Saving…', 'busy');
   if (aeEdit) {
     const target = rows.find(x => x.r === aeEdit.row), n = aeEdit.row;
     google.script.run.withSuccessHandler(res => {
-      if (res && res.unchanged) { aeReset(); $('aeMsg').textContent = ''; showTab('records'); setSync('Row ' + n + ': nothing changed, so nothing was saved.'); $('aeSave').disabled = false; return; }
+      if (res && res.unchanged) { aeReset(); say('aeMsg', ''); showTab('records'); toast('Row ' + n + ': nothing changed, so nothing was saved.', 'info'); $('aeSave').disabled = false; return; }
       if (target) {
         Object.assign(target, {ts: res.ts || target.ts, wd: d.withdrawn, dep: d.deposited, o1: d.other1, o2: d.other2, op: res.op, amt: +d.amount, date: d.date,
           h: +d.h, m: +d.m, ex: d.extras, det: d.details, fee: +d.fees || 0, amt2: +d.cbAmount || 0, cbp: +d.cbAmount || 0, sms: d.sms, sms2: d.cbSms});
@@ -1858,11 +1914,11 @@ $('aeSave').onclick = () => {
         rows.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.h - b.h || a.m - b.m || a.ts.localeCompare(b.ts));
         LN = null; linkCb(); refreshAccFilter(); renderAll(); aeAfterSave();
       }
-      aeReset(); $('aeMsg').textContent = ''; showTab('records'); setSync('Row ' + n + ' updated. Syncing…'); load(true);
+      aeReset(); say('aeMsg', ''); showTab('records'); toast('Row ' + n + ' updated.'); load(true);
       $('aeSave').disabled = false;
     }).withFailureHandler(e => {
       $('aeSave').disabled = false;
-      $('aeMsg').style.color = 'var(--neg)'; $('aeMsg').textContent = 'Save failed: ' + (e && e.message || e);
+      say('aeMsg', 'Save failed: ' + errText(e) + ' Your changes are still in the form.', 'bad');
     }).dashUpdateEntry(aeEdit.row, aeEdit.ts, d);
     return;
   }
@@ -1876,10 +1932,10 @@ $('aeSave').onclick = () => {
     LN = null; if (dataReady) { linkCb(); refreshAccFilter(); renderAll(); aeAfterSave(); }     // while the ledger is still loading the entry is kept aside and merged when it arrives
     aeReset();
     $('aeSave').disabled = false;
-    $('aeMsg').style.color = 'var(--pos)'; $('aeMsg').textContent = 'Saved to the sheet as row ' + res.row + '.' + (dataReady ? '' : ' It will show in the lists when the ledger has loaded.');
+    say('aeMsg', 'Saved to the sheet as row ' + res.row + '.' + (dataReady ? '' : ' It will show in the lists when the ledger has loaded.'), 'ok');
   }).withFailureHandler(e => {
     $('aeSave').disabled = false;
-    $('aeMsg').style.color = 'var(--neg)'; $('aeMsg').textContent = 'Save failed: ' + (e && e.message || e);
+    say('aeMsg', 'Save failed: ' + errText(e) + ' Your entry is still in the form.' + (e && e.final ? '' : ' It may have reached the sheet: press Reload and look in Records before sending it again.'), 'bad');
   }).dashAddEntry(d);
 };
 
@@ -1921,15 +1977,16 @@ $('aeEditCancel').onclick = () => { aeReset(); $('aeMsg').textContent = ''; };
 function deleteEntry(r) {
   const what = 'Row ' + r.r + ' · ' + (r.date || '') + ' · ' + (r.wd || r.dep || '') + ' · ' + money(r.amt) + ' SAR' + (r.det ? ' · ' + r.det : '');
   if (!confirm('Delete this entry from the "' + 'Entries' + '" sheet?\n\n' + what + '\n\nThis cannot be undone here. The sheet\'s version history can restore it.')) return;
-  setSync('Deleting…');
+  if (offline()) { errBar('You are offline', 'Row ' + r.r + ' was not deleted.'); return; }
+  setSync('Deleting…'); toast('Deleting row ' + r.r + '…', 'busy');
   google.script.run.withSuccessHandler(() => {
     if (aeEdit) aeReset();                       // rows below move up, so an open edit would point at the wrong row
     const moved = {}; Object.keys(pend).forEach(k => { if (+k !== r.r) moved[+k > r.r ? +k - 1 : +k] = pend[k]; }); pend = moved;      // unsaved categories follow their rows
     localAdds = localAdds.filter(a => a.ts !== r.ts || a.amt !== r.amt);
     rows = rows.filter(x => x !== r); rows.forEach(x => { if (x.r > r.r) x.r -= 1; }); renderAll();
-    setSync('Deleted row ' + r.r + '. Reloading…'); load(true);
+    toast('Row ' + r.r + ' deleted.'); setSync('Updating…'); load(true);
   }).withFailureHandler(e => {
-    setSync(''); $('err').style.display = 'block'; $('err').textContent = 'Delete failed: ' + (e && e.message || e);
+    toast(''); setSync(''); errBar('Row ' + r.r + ' was not deleted', errText(e));
   }).dashDeleteEntry(r.r, r.ts);
 }
 
@@ -2214,7 +2271,7 @@ function renderAlerts() {
     return '<div class="alcard' + (on ? ' on' : '') + '" data-k="' + esc(a.k) + '"><button type="button" class="alhead" data-toggle="1" aria-expanded="' + on + '"><span class="tag">' + esc(AL_KIND[a.t] || a.t) + '</span>' + (tag ? ' <span class="tag altag">' + tag + '</span>' : '') + '<span class="almsg">' + esc(a.msg) + '</span><small>Found ' + esc(alDate(a.at)) + (a.end ? ' · ' + (a.st === 'solved' ? 'solved ' : 'passed ') + esc(alDate(a.end)) : '') + '</small></button>' +
       '<div class="inline alact">' + (a.st === 'open' ? '<button class="btn alt" data-pass="1" type="button">Pass</button>' : a.st === 'passed' ? '<button class="btn alt" data-back="1" type="button">Bring back</button>' : '') + '</div>' +
       (on ? '<div class="engrid">' + (p ? p.rows.map(entryCard).join('') : '<span style="color:var(--text-muted)">This problem no longer exists in the entries.</span>') + '</div>' : '') + '</div>';
-  }).join('') : '<div class="empty">' + (alView === 'open' ? 'Nothing to review.' : 'No passed or solved alerts yet.') + '</div>';
+  }).join('') : (alView === 'open' ? emptyBox('Nothing to review', 'A new or edited entry with a problem appears here.') : emptyBox('No history yet', 'Alerts you pass, and alerts that are solved, are kept here.'));
 }
 $('alTabs').onclick = e => { const b = e.target.closest('button'); if (b) { alView = b.dataset.v; alOpen = ''; renderAlerts(); } };
 $('alRecheck').onclick = () => { if (!dataReady) return; $('alNote').textContent = 'Checking…'; setTimeout(recheckAll, 30); };
@@ -2345,15 +2402,15 @@ $('grpList').onclick = e => {
   const c = e.target.closest('.alcard'); if (!c) return; const g = grps.find(x => x.k === c.dataset.k); if (!g) return;
   if (e.target.closest('[data-toggle]')) { grpOpen = grpOpen === g.k ? '' : g.k; renderGroups(); return; }
   const b = e.target.closest('[data-approve]'); if (!b) return;
-  const say = t => { c.querySelector('.gmsg').textContent = t; }, cat = c.querySelector('[data-g=cat]').value, s = c.querySelector('[data-g=sub]').value, sub = (s === NEWSUB ? c.querySelector('[data-g=new]').value : s).trim();
+  const tell = t => { c.querySelector('.gmsg').textContent = t; }, cat = c.querySelector('[data-g=cat]').value, s = c.querySelector('[data-g=sub]').value, sub = (s === NEWSUB ? c.querySelector('[data-g=new]').value : s).trim();
   const ids = new Set([...c.querySelectorAll('.grprows input:checked')].map(i => +i.dataset.r)), list = g.rows.filter(r => ids.has(r.r));
-  if (!cat) { say('Choose a category first.'); return; } if (!sub) { say(cat === 'Travels' ? 'Name the trip (Sub-category).' : 'Choose a sub-category.'); return; } if (!list.length) { say('No entry is ticked.'); return; }
-  b.disabled = true; say('Saving ' + list.length + '…');
-  saveGroup(list.map(r => ({r: r, cat: cat, sub: sub})), before => { grpUndo = {list: before, name: cat + ' / ' + sub}; grpOpen = ''; $('grpMsg').textContent = list.length + ' saved as ' + cat + ' / ' + sub + '.'; }, er => { b.disabled = false; say('Not saved: ' + (er && er.message || er)); });
+  if (!cat) { tell('Choose a category first.'); return; } if (!sub) { tell(cat === 'Travels' ? 'Name the trip (Sub-category).' : 'Choose a sub-category.'); return; } if (!list.length) { tell('No entry is ticked.'); return; }
+  b.disabled = true; tell('Saving ' + list.length + '…');
+  saveGroup(list.map(r => ({r: r, cat: cat, sub: sub})), before => { grpUndo = {list: before, name: cat + ' / ' + sub}; grpOpen = ''; say('grpMsg', list.length + ' saved as ' + cat + ' / ' + sub + '.', 'ok'); }, er => { b.disabled = false; tell('Not saved: ' + errText(er)); });
 };
 $('grpUndo').onclick = () => {
   if (!grpUndo) return; const u = grpUndo, items = u.list.map(b => ({r: rows.find(x => x.ts === b.ts && x.amt === b.amt), cat: b.cat, sub: b.sub})).filter(i => i.r);
-  $('grpMsg').textContent = 'Undoing…'; saveGroup(items, () => { grpUndo = null; $('grpMsg').textContent = 'Undone: ' + u.name + '.'; }, er => { $('grpMsg').textContent = 'Not undone: ' + (er && er.message || er); });
+  say('grpMsg', 'Undoing…', 'busy'); saveGroup(items, () => { grpUndo = null; say('grpMsg', 'Undone: ' + u.name + '.', 'ok'); }, er => { say('grpMsg', 'Not undone: ' + errText(er), 'bad'); });
 };
 
 aeDefaults(); aeRefresh();
@@ -2601,7 +2658,7 @@ async function pwaCheck() {
     ok(!!navigator.serviceWorker.controller, 'Service worker controls this page', 'reload once if not');
   } catch (e) { ok(false, 'Service worker unavailable', e.message); }
   ok(!!installEvt, 'Chrome offered the install prompt', installEvt ? '' : 'if everything above is OK, use the ⋮ menu → Install app');
-  const box = $('err'); box.style.display = 'block'; box.style.whiteSpace = 'pre-line'; box.style.background = '#fff'; box.style.color = 'var(--text-main)'; box.style.borderColor = 'var(--border)';
+  const box = $('err'); box.dataset.kind = ''; box.style.display = 'block'; box.style.whiteSpace = 'pre-line'; box.style.background = '#fff'; box.style.color = 'var(--text-main)'; box.style.borderColor = 'var(--border)';
   box.textContent = 'Install check\n' + out.join('\n');
 }
 if (/[?&]pwa/.test(location.search)) setTimeout(pwaCheck, 3000);
@@ -2611,7 +2668,7 @@ try { const sv = localStorage.getItem('mb_rows'); if (sv && [...$('fRows').optio
 shown = pageSize();
 buildFilters();                          // the filter lists must exist before the first rows are shown
 showTab(document.querySelector('#tabs .on').dataset.t);
-$('tbl').innerHTML = '<tr><td class="empty">Loading records…</td></tr>'; $('recList').innerHTML = '<div class="empty">Loading records…</div>'; $('tblWrap').hidden = PHONE.matches; $('recList').hidden = !PHONE.matches;
+paintWait(false); $('tblWrap').hidden = PHONE.matches; $('recList').hidden = !PHONE.matches;
 renderCreditSnapshot();
 renderOv();
 load();
