@@ -42,6 +42,12 @@ Every value below is a CSS custom property at the top of `index.html` (`:root`).
 - A total row has a double rule above it, as in a paper ledger.
 - The faint page lines never run behind figures.
 
+## Charts (Trends)
+- One line per chart, always from zero. The large chart's line is drawn with the pen; small lines are ink, and only the chosen one is blue.
+- The average is a dashed grey line. The chosen period is written above the chart, so nothing depends on hovering; arrows, touch and the ‹ › buttons all work, and a table is one press away.
+- Small charts each have their own scale, so compare their shape, not their height.
+- Only finished salary periods are drawn. The current one is written below as "so far".
+
 ## Motion
 The ink line under the open tab, 0.22 s, plus the waiting signs listed under States. All are off when the device asks for reduced motion.
 

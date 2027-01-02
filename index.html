@@ -309,6 +309,25 @@ table.ov tr[data-fold],table.ov tr[data-go]{cursor:pointer}
 .grprows{margin-top:10px;max-height:340px;overflow:auto;border-top:1px solid var(--border)}
 .grprows label{display:grid;grid-template-columns:auto 84px 80px 1fr;gap:4px 10px;padding:8px 2px;border-bottom:1px solid var(--border);font-size:var(--fs-m);cursor:pointer;align-items:center}
 .grprows label b{text-align:right}.grprows label span:last-child{grid-column:2/-1;color:var(--text-muted);overflow-wrap:anywhere}
+/* trends */
+.trtop{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.trtop h2{margin:0;font-size:var(--fs-xl);font-weight:600;word-spacing:.2em}
+#trRead{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline;color:var(--text-muted);min-height:50px}#trRead b{flex-basis:100%;font-size:var(--fs-l);color:var(--text-main)}
+.trbtns{display:flex;gap:8px}#trPrev,#trNext{font-size:var(--fs-l);min-width:44px}
+#trPlot{touch-action:pan-y}#trSvg{display:block;cursor:crosshair}#trSvg text{font:500 12.5px var(--font-body);font-variant-numeric:tabular-nums;fill:var(--text-muted)}#trSvg text.sel{fill:var(--text-main);font-weight:700}
+.trgrid{stroke:var(--border);stroke-width:1}.trgrid.zero{stroke:var(--border-field)}.trhair{stroke:var(--border-field);stroke-width:1}
+.travg{stroke:var(--border-field);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.trline{fill:none;stroke:var(--primary);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.trdot{fill:var(--primary);stroke:var(--bg-card);stroke-width:2}
+.trnote,.trhint{color:var(--text-muted);margin:8px 0 12px}.trhint{background:var(--bg-page);margin:0 0 14px}
+#trTabBox .tablewrap{margin-top:10px;max-width:640px}#trTabBox small{color:var(--text-muted)}
+.trgroup{margin-bottom:20px}.trgroup>summary{background:var(--bg-page);padding:6px 0;min-height:36px}
+.trgrid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:6px}
+.trcard{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg-card);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.trcard:hover{border-color:var(--border-strong);background:var(--field)}.trcard.on{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.trcard svg{width:100%;height:46px;margin-top:6px}.trcard .trline{stroke:var(--text-main);stroke-width:1.6}.trcard.on .trline{stroke:var(--primary);stroke-width:2}
+.trlab{font-weight:600;line-height:1.35}.trval{font-size:var(--fs-s);color:var(--text-muted);margin-top:auto}.trval b{color:var(--text-main)}
+@media(max-width:720px){.trgrid-cards{grid-template-columns:1fr 1fr;gap:8px}.trbtns{width:100%}#trOpen{margin-left:auto}#trTabBox small{display:block}#trTabBox td,#trTabBox th{padding:9px 10px;white-space:normal}}
 /* records */
 .reccols,.recrow{display:grid;grid-template-columns:112px minmax(0,2.3fr) minmax(0,1.7fr) minmax(180px,1.5fr) 124px 128px 132px;gap:0 20px}
 .reccols{position:sticky;top:calc(var(--headH,71px) + var(--tabsH,46px) - 1px);z-index:3;padding:9px 16px;background:var(--bg-card-subtle);border:1px solid var(--border);border-bottom-color:var(--border-strong);font-size:var(--fs-s);font-weight:600;color:var(--text-muted)}
@@ -415,6 +434,7 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
   <button data-t="records"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V20l-3-1.8L12 20l-3-1.8L6 20zM9 8h6M9 12h6"/></svg> Records</button>
   <button data-t="catview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a8.5 8.5 0 1 0 9 9h-9z"/><path d="M15 3.5A7.5 7.5 0 0 1 20.5 9H15z"/></svg> Categories</button>
   <button data-t="cattot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg> Category totals</button>
+  <button data-t="trends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7.500 15.500l4-5 3 2.500 5-7"/></svg> Trends</button>
   <button data-t="cats"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h10.5L20 12l-5.5 5.5H4z"/><path d="M8 12h.01"/></svg> Categorize</button>
   <button data-t="alerts"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17h.01"/></svg> Alerts<span id="alTabN"></span></button>
 </nav>
@@ -546,6 +566,8 @@ button.ovhead{width:100%;border:0;background:none;padding:0;font:inherit;font-si
     <input type="search" id="cvQ" aria-label="Search this category" class="tsearch" placeholder="Search sub-categories and rows in this category…">
     <div class="tablewrap"><table id="cvTbl"></table></div>
   </section>
+
+  <section id="trends" hidden></section>
 
   <section id="cattot" hidden>
     <div class="inline" style="margin-bottom:14px"><label class="f">Period<select id="ctPeriod"></select></label></div>
@@ -840,7 +862,7 @@ function paintWait(failed) {                    // every tab before the first re
   if (dataReady) return;
   const box = (n, t) => failed ? emptyBox('Nothing loaded yet', 'The sheet could not be read.', 'reload', 'Try again') : skel(n, t), cell = x => '<tr><td class="bare">' + x + '</td></tr>';
   $('recList').innerHTML = box(6, 'Loading records…');
-  $('cvTbl').innerHTML = $('ctbl').innerHTML = cell(box(6, 'Loading categories…')); $('ctGrid').innerHTML = box(6, 'Loading category totals…');
+  $('cvTbl').innerHTML = $('ctbl').innerHTML = cell(box(6, 'Loading categories…')); $('ctGrid').innerHTML = box(6, 'Loading category totals…'); $('trends').innerHTML = box(8, 'Loading trends…');
   $('ovBox').innerHTML = '<div class="ovhead"><b>This period</b></div>' + (failed ? '<p class="ovfail">Shown after the sheet is read. You can still add an entry below.</p>' : skel(4, 'Loading your spending…'));
   if (!$('accCards').querySelector('.acval')) { $('acc').innerHTML = cell(box(6, 'Loading account credit…')); $('accCards').innerHTML = box(3, 'Loading account credit…'); }
   if (failed) $('status').innerHTML = ICON.warn;
@@ -891,7 +913,7 @@ function init(d) {
   showTab(document.querySelector('#tabs .on').dataset.t);
 }
 let dirty = {};
-function renderLazy(t) { if (!dirty[t]) return; dirty[t] = false; if (t === 'cats') renderCats(); else if (t === 'catview') renderCatView(); else if (t === 'cattot') renderCatTot(); else if (t === 'alerts') renderAlerts(); }
+function renderLazy(t) { if (!dirty[t]) return; dirty[t] = false; if (t === 'cats') renderCats(); else if (t === 'catview') renderCatView(); else if (t === 'cattot') renderCatTot(); else if (t === 'alerts') renderAlerts(); else if (t === 'trends') renderTrends(); }
 /* ---------- Financial years: header selector and the Settings editor ---------- */
 function fillFySelect() {
   const ys = fyears();
@@ -1010,7 +1032,7 @@ function renderAll() {
   buildPeriods(); fillPeriodSelects();
   renderSheets();
   refreshLabelChips();                           // Records and the status pill now; the two category tabs when opened
-  renderRecords(); renderAccounts(); dirty = {cats: true, catview: true, cattot: true, alerts: true};
+  renderRecords(); renderAccounts(); dirty = {cats: true, catview: true, cattot: true, alerts: true, trends: true};
   const cur = document.querySelector('#tabs .on'); if (cur) renderLazy(cur.dataset.t);
 }
 
@@ -1489,7 +1511,7 @@ pinTabs(); addEventListener('resize', pinTabs);
 if (window.ResizeObserver) new ResizeObserver(pinTabs).observe(document.querySelector('header'));
 function showTab(t) {
   const moved = $(t).hidden;
-  ['records', 'accounts', 'catview', 'cattot', 'cats', 'alerts', 'add'].forEach(id => $(id).hidden = id !== t);
+  ['records', 'accounts', 'catview', 'cattot', 'trends', 'cats', 'alerts', 'add'].forEach(id => $(id).hidden = id !== t);
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.t === t; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   renderLazy(t); if (t === 'alerts') renderAlerts();
   if (moved) window.scrollTo(0, 0);   // a new tab opens from its top, not from where the last one was scrolled
@@ -2225,11 +2247,84 @@ function ovClick(tr) {
   if (q.det) $('fDet').value = q.det;
   if (q.cat) chipC.add(q.cat); if (q.sub) chipS.add(q.sub);
   if (q.cat && q.sub) { chipMode = 'all'; syncChipMode(); }
-  if (!q.all) $('fSal').value = periodAt(0).key;
+  if (!q.all) $('fSal').value = q.per || periodAt(0).key;
   refreshLabelChips(); renderRecords(); showTab('records');
 }
 $('ovBox').onclick = e => ovClick(e.target.closest('[data-fold],tr[data-go]'));
 $('ovBox').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr')) { e.preventDefault(); ovClick(e.target); } };
+
+/* ---------- Trends: each section over the last 12 finished salary periods (same sums as the first screen) ---------- */
+let trKey = 't', trAt = -1, trData = null;
+const trClosed = new Set(['car']);
+function trendData() {
+  const first = rows.reduce((m, r) => r.date && r.date < m ? r.date : m, '9999'), per = [];
+  for (let i = 12; i >= 1; i--) { const q = periodAt(i); if (q.start >= first) per.push({p: q, o: sumPeriod(q)}); }
+  const now = sumPeriod(periodAt(0)), tot = m => Object.values(m).reduce((s, v) => s + v, 0);
+  const S = (k, name, f, go) => { const v = per.map(x => f(x.o) || 0); return {k: k, name: name, v: v, now: f(now) || 0, avg: v.reduce((s, x) => s + x, 0) / (v.length || 1), go: go}; };
+  const many = (pre, get, go, name) => [...new Set([].concat(...per.map(x => Object.keys(get(x.o)))))].map(k => S(pre + k, name ? name(k) : k, o => get(o)[k], go ? go(k) : null)).filter(s => s.v.some(x => Math.abs(x) >= 0.005)).sort((a, b) => b.avg - a.avg);
+  const groups = [
+    {k: 'all', name: 'Totals', list: [S('t', 'Total spending', o => o.t), S('d', 'Daily items', o => o.d), S('s', 'Special spending', o => o.s), S('loan', 'Loan installment (not in the total)', o => o.loan, {det: LOAN_DET}), S('paid', 'Debts paid out (not in the total)', o => o.paid, {cat: DEBT_CAT})]},
+    {k: 'daily', name: 'Daily items', list: many('d|', o => o.daily, k => ({det: k}))},
+    {k: 'special', name: 'Special spending', list: many('s|', o => o.special, k => k === 'Bank fees' || k === 'Uncategorized' ? null : {cat: k}, k => k === SHARED_CAT ? k + ' (your share)' : k)},
+    {k: 'car', name: SHARED_CAT + ' in detail', list: [S('c*', 'Full cost, whoever pays', o => tot(o.carCost), {cat: SHARED_CAT})].concat(many('c|', o => o.carCost, k => ({cat: SHARED_CAT, sub: k})), many('p|', o => o.carIn, null, k => 'Paid by ' + k))}
+  ];
+  return {per: per.map(x => x.p), groups: groups.filter(g => g.list.length)};
+}
+const trNum = v => Math.round(v).toLocaleString('en').replace(/^-0$/, '0');
+const trFind = k => [].concat(...trData.groups.map(g => g.list)).find(s => s.k === k);
+function trStep(max) { const raw = max / 5, b = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / b; return Math.max(1, (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * b); }
+function trSmall(s) {                            // the line alone, for a section card
+  const W = 200, H = 46, hi = Math.max(1, s.avg, ...s.v), lo = Math.min(0, ...s.v), x = i => 4 + i * (W - 8) / Math.max(1, s.v.length - 1), y = v => 4 + (H - 8) * (hi - v) / (hi - lo);
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><line class="travg" x1="0" x2="' + W + '" y1="' + y(s.avg).toFixed(1) + '" y2="' + y(s.avg).toFixed(1) + '"/><polyline class="trline" points="' + s.v.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ') + '"/></svg>';
+}
+function trBig(s, W) {
+  const per = trData.per, n = s.v.length, H = W < 600 ? 230 : 300, top = 14, bot = 30;
+  const hi0 = Math.max(1, ...s.v), lo0 = Math.min(0, ...s.v), st = trStep(hi0 - lo0), hi = Math.ceil(hi0 / st) * st, lo = Math.floor(lo0 / st) * st, ticks = [];
+  for (let t = lo; t <= hi + st / 2; t += st) ticks.push(t);
+  const L = 14 + 7.6 * Math.max(...ticks.map(t => t.toLocaleString('en').length)), R = 16, x = i => n === 1 ? (L + W - R) / 2 : L + 10 + i * (W - L - R - 10) / (n - 1), y = v => top + (H - top - bot) * (hi - v) / (hi - lo);
+  const every = (W - L - R) / n < 34 ? 2 : 1, a = trAt;
+  return '<svg id="trSvg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" tabindex="0" role="img" aria-label="' + esc(s.name + ', ' + n + ' salary periods, average ' + trNum(s.avg) + ' SAR. Left and right arrows choose a period.') + '" data-x0="' + x(0) + '" data-dx="' + (n > 1 ? x(1) - x(0) : 1) + '">' +
+    ticks.map(t => '<line class="trgrid' + (t === 0 ? ' zero' : '') + '" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '"/><text x="' + (L - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + t.toLocaleString('en') + '</text>').join('') +
+    per.map((p, i) => (n - 1 - i) % every ? '' : '<text x="' + x(i) + '" y="' + (H - 9) + '" text-anchor="middle"' + (i === a ? ' class="sel"' : '') + '>' + MONTHS3[+p.key.slice(5) - 1] + '</text>').join('') +
+    '<line class="travg" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(s.avg) + '" y2="' + y(s.avg) + '"/><line class="trhair" x1="' + x(a) + '" x2="' + x(a) + '" y1="' + top + '" y2="' + (H - bot) + '"/>' +
+    '<polyline class="trline" points="' + s.v.map((v, i) => x(i) + ',' + y(v)).join(' ') + '"/>' + s.v.map((v, i) => '<circle class="trdot' + (i === a ? ' on' : '') + '" cx="' + x(i) + '" cy="' + y(v) + '" r="' + (i === a ? 6.5 : 4) + '"/>').join('') + '</svg>';
+}
+function trPaint() {                             // the large chart and the chosen period above it
+  const s = trFind(trKey), n = s.v.length, p = trData.per[trAt], v = s.v[trAt], d = s.avg > 0 ? Math.round(100 * (v - s.avg) / s.avg) : 0;
+  $('trName').textContent = s.name;
+  $('trRead').innerHTML = '<b>' + money(v) + ' SAR</b><span>' + MONTHS3[+p.key.slice(5) - 1] + ' ' + p.key.slice(0, 4) + ' · ' + dmy(p.start) + ' → ' + dmy(p.end) + '</span><span>' + (d ? Math.abs(d) + '% ' + (d > 0 ? 'above' : 'below') : 'equal to') + ' the average of ' + trNum(s.avg) + '</span>';
+  $('trPrev').disabled = trAt <= 0; $('trNext').disabled = trAt >= n - 1;
+  $('trOpen').hidden = !s.go;
+  $('trNow').textContent = 'This period so far, not in the chart: ' + trNum(s.now) + ' SAR.';
+  const had = document.activeElement && document.activeElement.id === 'trSvg'; $('trPlot').innerHTML = trBig(s, Math.max(280, Math.floor($('trPlot').clientWidth))); if (had) $('trSvg').focus({preventScroll: true});
+  $('trTable').innerHTML = '<tr><th>Salary period</th><th class="n">SAR</th><th class="n">Against the average</th></tr>' + trData.per.map((q, i) => '<tr><td>' + MONTHS3[+q.key.slice(5) - 1] + ' ' + q.key.slice(0, 4) + '<small> · ' + dmy(q.start) + ' → ' + dmy(q.end) + '</small></td><td class="n">' + money(s.v[i]) + '</td><td class="n">' + (s.v[i] - s.avg >= 0 ? '+' : '') + money(s.v[i] - s.avg) + '</td></tr>').reverse().join('') + '<tr class="cvtotal"><td>Average</td><td class="n">' + money(s.avg) + '</td><td></td></tr>';
+  document.querySelectorAll('#trends .trcard').forEach(b => { const on = b.dataset.k === trKey; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function renderTrends() {
+  if (!dataReady) return;
+  trData = trendData(); const n = trData.per.length, tab = $('trTabBox') && $('trTabBox').open;
+  if (!n) { $('trends').innerHTML = emptyBox('No finished salary period yet', 'The lines start after the first full period.', 'add', 'New entry'); return; }
+  if (!trFind(trKey)) trKey = 't'; if (trAt < 0 || trAt >= n) trAt = n - 1;
+  $('trends').innerHTML = '<div class="panel" id="trBox"><div class="trtop"><div><h2 id="trName"></h2><div id="trRead" aria-live="polite"></div></div><div class="trbtns"><button class="btn alt" type="button" id="trPrev" aria-label="Period before">‹</button><button class="btn alt" type="button" id="trNext" aria-label="Period after">›</button><button class="btn alt" type="button" id="trOpen">Open records</button></div></div>' +
+    '<div id="trPlot"></div><p class="trnote"><svg width="26" height="8" aria-hidden="true"><line class="travg" x1="0" x2="26" y1="4" y2="4"/></svg> Average. <span id="trNow"></span></p>' +
+    '<details id="trTabBox"' + (tab ? ' open' : '') + '><summary class="fsum">Show as a table</summary><div class="tablewrap"><table id="trTable"></table></div></details></div>' +
+    '<p class="trhint">Press a section to see it in the large chart. Each small line has its own scale.</p>' +
+    trData.groups.map(g => '<details class="trgroup" data-g="' + g.k + '"' + (trClosed.has(g.k) ? '' : ' open') + '><summary class="fsum"><b>' + esc(g.name) + '</b></summary><div class="trgrid-cards">' + g.list.map(s => '<button type="button" class="trcard" data-k="' + esc(s.k) + '"><span class="trlab">' + esc(s.name) + '</span><span class="trval"><b>' + trNum(s.avg) + '</b> average</span>' + trSmall(s) + '</button>').join('') + '</div></details>').join('');
+  document.querySelectorAll('#trends .trgroup').forEach(d => d.ontoggle = () => { d.open ? trClosed.delete(d.dataset.g) : trClosed.add(d.dataset.g); });
+  trPaint();
+}
+const trMove = i => { const n = trData.per.length; i = Math.max(0, Math.min(n - 1, i)); if (i !== trAt) { trAt = i; trPaint(); } };
+$('trends').onclick = e => {
+  const c = e.target.closest('.trcard');
+  if (c) { trKey = c.dataset.k; trPaint(); window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); return; }
+  const b = e.target.closest('#trPrev,#trNext,#trOpen'); if (!b) return;
+  if (b.id === 'trOpen') { ovClick({dataset: {go: JSON.stringify(Object.assign({}, trFind(trKey).go, {per: trData.per[trAt].key}))}}); return; }
+  trMove(trAt + (b.id === 'trPrev' ? -1 : 1));
+};
+const trPoint = e => { const s = e.target.closest('#trSvg'); if (s) trMove(Math.round((e.clientX - s.getBoundingClientRect().left - s.dataset.x0) / s.dataset.dx)); };
+$('trends').addEventListener('pointermove', trPoint); $('trends').addEventListener('pointerdown', trPoint);
+$('trends').addEventListener('keydown', e => { if (e.target.id === 'trSvg' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); trMove(trAt + (e.key === 'ArrowLeft' ? -1 : 1)); } });
+addEventListener('resize', debounce(() => { if (dataReady && !$('trends').hidden && $('trPlot')) trPaint(); }, 150));
 
 /* ---------- Alerts: list, pass, history, recheck ---------- */
 let ALERTS = [], alView = 'open', alOpen = '', alAgain = new Set(), creditDiff = 0, alMsg = '';
