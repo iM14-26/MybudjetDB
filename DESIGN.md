@@ -61,6 +61,11 @@ The ink line under the open tab, 0.22 s, plus the waiting signs listed under Sta
 
 Rules: a failure never disappears by itself, always says what happened to the user's input, and never relies on colour alone. Errors use `role="alert"`, results `role="status"`. With reduced motion, nothing moves and the blue line stands still.
 
+## Computer (1120 px and more)
+- **Records** use the same two lines as the phone, spread over seven columns that always fit the page, so there is no sideways scrolling. A press on a row opens its SMS. The column titles stay in sight.
+- **This period** is as wide as the form below it: spending on the left; income share, loan and debts on the right.
+- Between 720 and 1120 px the phone views are used.
+
 ## Phone
 - **Records** are two-line rows: what and amount, then when, account and category. The amount is never cut. Edit and Delete appear only in an opened row, so Delete is never beside a scrolling thumb.
 - **New Entry** uses a 4-step grid: most fields take half, hour and minute a quarter, the amount a full line. A field with suggestion buttons takes a full line.
